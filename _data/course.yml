@@ -21,7 +21,7 @@ weeks:
   - number: 9
     title: "Tablice dwuwymiarowe i reprezentacja świata gry"
   - number: 10
-    title: "Ruch, kolizje i logika rozgrywki"
+    title: "Interfejsy w C# — kontrakty i polimorfizm"
   - number: 11
     title: "Losowość i algorytmy mechanik gier"
   - number: 12
@@ -53,4 +53,4 @@ assessment: "Dwie niezależne oceny: egzamin końcowy z wykładu oraz zaliczenie
 tools: "Visual Studio Community, Visual Studio Code, JetBrains Rider, .NET SDK"
 
 # Important note
-note: "Przedmiot obejmuje jedynie praktyczne podstawy klas i obiektów, bez dziedziczenia, interfejsów i polimorfizmu. Pełne Programowanie Obiektowe (OOP) będzie wprowadzane w kolejnym semestrze."
+note: "Przedmiot obejmuje praktyczne podstawy klas i obiektów oraz podstawowe zastosowanie interfejsów i polimorfizmu, bez zaawansowanego dziedziczenia i klas abstrakcyjnych. Pełne Programowanie Obiektowe (OOP) będzie rozwijane w kolejnym semestrze."
