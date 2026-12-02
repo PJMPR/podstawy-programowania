@@ -4,8 +4,8 @@ title: "Interfejsy w C# — kontrakty i polimorfizm"
 kind: lecture
 week: 10
 summary: "Podstawy definiowania kontraktów, implementowania interfejsów i obsługi różnych obiektów przez wspólny typ w grze DungeonRider."
-published: false
-content_ready: false
+published: true
+content_ready: true
 ---
 
 ## Cel wykładu
