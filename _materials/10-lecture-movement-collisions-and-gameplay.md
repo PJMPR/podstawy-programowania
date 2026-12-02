@@ -17,18 +17,6 @@ korzystać z obiektów przez wspólny typ interfejsu.
 Wykład jest wprowadzeniem praktycznym: interfejs ma pomóc oddzielić kod, który mówi
 **co** obiekt potrafi, od kodu, który decyduje **jak** to robi.
 
-## Zakres wykładu — 90 minut
-
-| Część | Czas |
-|---|---:|
-| Problem wielu niepowiązanych klas | 10 min |
-| Definicja interfejsu i kontrakt | 15 min |
-| Implementowanie interfejsu | 15 min |
-| Używanie obiektu przez interfejs | 15 min |
-| Polimorfizm na liście obiektów | 15 min |
-| Interfejsy w DungeonRider | 15 min |
-| Podsumowanie i pytania kontrolne | 5 min |
-
 ## Zagadnienia do rozwinięcia
 
 - interfejs jako kontrakt zachowania,
