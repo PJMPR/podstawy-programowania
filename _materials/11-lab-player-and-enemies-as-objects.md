@@ -164,6 +164,22 @@ dotychczasowego elementu ani zmieniać jego symbolu.
 <p><strong>Kontrola:</strong> każdą z czterech klas można przypisać do zmiennej typu <code>IMapElement</code>, a gra nadal wyświetla te same symbole.</p>
 </div>
 
+> **Maciej:** Wszystkie klasy już mają `X`, `Y` i `Symbol`. Renderer potrafi je wyświetlić, więc po co dodawać jeszcze interfejs?
+>
+> **Jan:** Właściwości mają takie same nazwy, ale dla kompilatora klasy nadal nie mają wspólnego typu. Metoda przyjmująca `Gold` nie przyjmie obiektu `Weapon`, nawet jeżeli obie klasy zawierają identyczne właściwości.
+>
+> **Maciej:** Mogę przecież napisać osobną metodę dla złota, broni, skrzyni i przeciwnika.
+>
+> **Jan:** Możesz, ale każdy kolejny element mapy będzie wymagał następnej metody. Interfejs nazywa wspólną umowę: każdy `IMapElement` ma pozycję, symbol i informację, czy nadal jest aktywny. Renderer potrzebuje właśnie tej umowy, a nie wiedzy o konkretnej klasie.
+>
+> **Maciej:** Czy interfejs będzie przechowywał pozycję obiektu?
+>
+> **Jan:** Nie. Stan nadal należy do konkretnego obiektu. Interfejs jedynie określa, jakie informacje obiekt musi udostępnić. `Gold` i `Enemy` mogą działać zupełnie inaczej, ale oba da się zapytać o `X`, `Y`, `Symbol` i `IsActive`.
+>
+> **Maciej:** Czyli nie tworzymy wspólnej klasy bazowej?
+>
+> **Jan:** Nie jest potrzebna. Nie chcemy współdzielić implementacji ani budować hierarchii. Potrzebujemy tylko wspólnego kontraktu, dlatego interfejs jest tutaj wystarczający.
+
 <p class="refactor-label refactor-before">Kod ze startera — podobne właściwości nie mają wspólnego typu</p>
 
 ```csharp
@@ -221,6 +237,22 @@ Nie twórz klasy bazowej. Każda zwykła klasa samodzielnie implementuje `IMapEl
 <p><strong>Cel kroku:</strong> zastąpić cztery listy jedną kolekcją <code>List&lt;IMapElement&gt;</code> i wyszukiwać symbol jedną pętlą.</p>
 <p><strong>Kontrola:</strong> <code>DungeonGame</code> nie zawiera już właściwości <code>GoldItems</code>, <code>Weapons</code>, <code>Chests</code> ani <code>Enemies</code>.</p>
 </div>
+
+> **Maciej:** Mamy już `IMapElement`, ale osobne listy nadal działają. Czy ich łączenie naprawdę coś zmieni?
+>
+> **Jan:** Spójrz na `GetSymbol`. Najpierw przeszukuje złoto, potem broń, następnie skrzynie i przeciwników. Gdy dodasz miksturę, klucz oraz drugi rodzaj przeciwnika, dopiszesz kolejne listy i kolejne niemal identyczne pętle.
+>
+> **Maciej:** Osobne listy mają jednak dokładne typy. Z listy złota zawsze dostanę `Gold`.
+>
+> **Jan:** To przydatne, jeśli w danym miejscu potrzebujesz wyłącznie złota. Renderer nie potrzebuje jednak właściwości charakterystycznych dla `Gold`. Pyta tylko, gdzie znajduje się element i jak go narysować. Dla niego dokładny typ jest zbędny.
+>
+> **Maciej:** Dlatego lista może mieć typ `List<IMapElement>`?
+>
+> **Jan:** Tak. Każdy dodany obiekt obiecuje realizować ten sam kontrakt. Jedna pętla może więc obsłużyć złoto, broń, skrzynię, przeciwnika i przyszłe elementy.
+>
+> **Maciej:** A co się stanie, kiedy dodam nową klasę `HealthPotion`?
+>
+> **Jan:** Jeśli zaimplementuje `IMapElement` i dodasz jej obiekt do `Elements`, renderer od razu pokaże jej symbol. Nie musisz dopisywać nowej kolekcji ani zmieniać sposobu przeszukiwania mapy.
 
 <p class="refactor-label refactor-before">Kod ze startera — osobne kolekcje</p>
 
@@ -280,6 +312,22 @@ Renderer pobiera element i wyświetla `element.Symbol`. Nie sprawdza jego konkre
 <p><strong>Cel kroku:</strong> przenieść skutek interakcji do obiektu, którego ona dotyczy, i wywoływać go przez wspólny interfejs.</p>
 <p><strong>Kontrola:</strong> metoda gry nie zawiera osobnych bloków dla <code>Gold</code>, <code>Weapon</code> ani <code>TreasureChest</code>.</p>
 </div>
+
+> **Maciej:** Wspólna lista uprościła renderer, ale przy interakcji nadal musimy sprawdzić, czy element jest złotem, bronią albo skrzynią. Przecież każdy z nich robi coś innego.
+>
+> **Jan:** Właśnie dlatego nie powinniśmy wykonywać wszystkich tych działań w `DungeonGame`. Gra może wiedzieć, że nastąpiła interakcja, ale to złoto najlepiej wie, jak je podnieść, a skrzynia — jak ją otworzyć.
+>
+> **Maciej:** Czy obiekt nie stanie się przez to zbyt samodzielny? `Gold` zacznie zmieniać gracza.
+>
+> **Jan:** To jest jego zachowanie w świecie gry. Metoda otrzymuje gracza, z którym element wchodzi w interakcję. Nie przejmuje całej rozgrywki — wykonuje tylko własną, małą odpowiedzialność i zwraca komunikat opisujący wynik.
+>
+> **Maciej:** A jeśli dodamy miksturę? Czy `DungeonGame` musi poznać jej klasę?
+>
+> **Jan:** Nie. Gra sprawdzi jedynie, czy znaleziony element implementuje `IInteractable`, a następnie wywoła `Interact(Player)`. Mikstura sama zdecyduje, że leczy, klucz sam zwiększy liczbę kluczy, a broń zwiększy atak.
+>
+> **Maciej:** Czyli instrukcje `if` nie znikają całkowicie, ale nie sprawdzamy już każdego konkretnego typu?
+>
+> **Jan:** Dokładnie. Zostaje jedno ogólne pytanie o możliwość interakcji. Dzięki temu dodanie kolejnego elementu nie wydłuża metody w `DungeonGame`.
 
 Utwórz interfejs:
 
