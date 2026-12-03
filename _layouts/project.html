@@ -1,0 +1,47 @@
+---
+layout: default
+---
+
+<div class="project-detail">
+    <nav class="project-breadcrumbs" aria-label="Ścieżka nawigacji">
+        <a href="{{ '/projekt-zaliczeniowy/' | relative_url }}">Projekt zaliczeniowy</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ page.game }}</span>
+    </nav>
+
+    <header class="project-hero">
+        <div>
+            <p class="project-kicker">Projekt {{ page.project_number | prepend: '0' | slice: -2, 2 }}</p>
+            <h1 class="project-title">{{ page.game }}</h1>
+            <p class="project-lead">{{ page.description }}</p>
+        </div>
+        <div class="difficulty-badge" aria-label="Trudność: {{ page.difficulty }} na 5">
+            <span>Trudność</span>
+            <strong>{{ page.difficulty }}/5</strong>
+            <span class="difficulty-dots" aria-hidden="true">
+                {% for level in (1..5) %}<i{% if level <= page.difficulty %} class="is-filled"{% endif %}></i>{% endfor %}
+            </span>
+        </div>
+    </header>
+
+    <div class="project-challenge"><strong>Główne wyzwanie</strong><span>{{ page.challenge }}</span></div>
+
+    <article class="project-content">
+        {{ content }}
+
+        <section class="project-common-requirements">
+            <h2>Wymagania wspólne dla wszystkich projektów</h2>
+            <ul>
+                <li>Program działa jako aplikacja konsolowa w C# i pozwala rozegrać pełną partię od początku do końca.</li>
+                <li>Logika gry jest podzielona na czytelne metody; nazwy zmiennych i metod jasno opisują ich przeznaczenie.</li>
+                <li>Program sprawdza poprawność danych wprowadzanych przez użytkownika i nie kończy działania po błędnej odpowiedzi.</li>
+                <li>Stan gry jest czytelnie prezentowany po każdym ruchu, a gracz otrzymuje komunikat o wyniku rozgrywki.</li>
+                <li>W kodzie nie ma nieużywanych fragmentów ani gotowych bibliotek implementujących zasady wybranej gry.</li>
+            </ul>
+        </section>
+    </article>
+
+    <footer class="project-detail-footer">
+        <a class="project-back" href="{{ '/projekt-zaliczeniowy/' | relative_url }}">← Wróć do listy projektów</a>
+    </footer>
+</div>

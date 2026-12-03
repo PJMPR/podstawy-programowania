@@ -9,7 +9,7 @@ layout: default
             <p class="page-description">{{ page.description }}</p>
         {% endif %}
         
-        <article class="page-article">
+        <article class="page-article{% if page.wide %} page-article-wide{% endif %}">
             {{ content }}
         </article>
     </div>
