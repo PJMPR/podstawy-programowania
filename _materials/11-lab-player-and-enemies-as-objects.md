@@ -444,6 +444,12 @@ public class Gold : IMapElement
 
 Nie twórz klasy bazowej. Każda zwykła klasa samodzielnie implementuje `IMapElement`.
 
+### Szybki eksperyment
+
+Po zaimplementowaniu interfejsu zmień na chwilę symbol złota z `$` na `*`. Uruchom grę i
+sprawdź, czy renderer nadal potrafi wyświetlić złoto bez zmiany typu przyjmowanego obiektu.
+Wyjaśnij, dlaczego modyfikacja jednej właściwości wystarczyła. Następnie przywróć symbol `$`.
+
 ### Kryteria ukończenia
 
 - [ ] Istnieje interfejs `IMapElement`.
@@ -519,6 +525,12 @@ public IMapElement GetElementAt(int x, int y)
 
 Renderer pobiera element i wyświetla `element.Symbol`. Nie sprawdza jego konkretnej klasy.
 
+### Szybki eksperyment
+
+Dodaj w `CreateSample` drugi obiekt `Gold` na innym wolnym polu, ale nie zmieniaj
+`MapRenderer`. Uruchom grę i sprawdź, czy oba obiekty są widoczne oraz czy oba można zebrać.
+Wskaż pętlę, która obsłużyła dodatkowy obiekt bez nowego warunku.
+
 ### Kryteria ukończenia
 
 - [ ] Gra przechowuje jedną listę `List<IMapElement>`.
@@ -583,6 +595,13 @@ if (interactable != null)
 }
 ```
 
+### Szybki eksperyment
+
+Zmień na chwilę metodę `Weapon.Interact`, aby broń zwiększała atak o dodatkowe `10` punktów
+i zwracała komunikat „To wyjątkowo silna broń”. Uruchom grę, podnieś broń i sprawdź status
+gracza. Upewnij się, że nie zmieniałeś `DungeonGame` ani `MapRenderer`, a następnie przywróć
+wartość wynikającą z `AttackBonus`.
+
 ### Kryteria ukończenia
 
 - [ ] Istnieje interfejs `IInteractable`.
@@ -608,6 +627,12 @@ if (interactable != null)
 Zmień `TreasureChest`, aby nie przechowywała gotowej liczby sztuk złota. Konstruktor powinien
 otrzymać minimalną i maksymalną nagrodę, a metoda `Interact` losować zawartość podczas
 otwierania. Dla przedziału 10–30 każda z tych wartości ma być możliwa.
+
+### Szybki eksperyment
+
+Ustaw tymczasowo minimalną i maksymalną nagrodę na `20`. Otwórz skrzynię kilka razy po
+ponownym uruchomieniu gry i sprawdź, czy zawsze otrzymujesz 20 sztuk złota. Następnie
+przywróć przedział 10–30 i porównaj wyniki z kilku uruchomień.
 
 ### Kryteria ukończenia
 
@@ -638,6 +663,12 @@ public interface IDamageable
 }
 ```
 
+### Szybki eksperyment
+
+Zmień na chwilę atak przeciwnika tak, aby `Attack()` zawsze zwracało `1`. Rozegraj walkę i
+zanotuj, ile zdrowia stracił gracz. Następnie przywróć losowanie obrażeń, powtórz walkę kilka
+razy i porównaj rezultaty. Sprawdź również, czy pokonany przeciwnik znika z mapy.
+
 ### Kryteria ukończenia
 
 - [ ] `Player` i `Enemy` implementują interfejsy walki.
@@ -656,6 +687,12 @@ public interface IDamageable
 Dodaj klasę `HealthPotion`, która implementuje `IMapElement` i `IInteractable`. Mikstura
 przywraca od 5 do 12 punktów zdrowia. Zdrowie nie może przekroczyć `MaximumHealth`.
 
+### Szybki eksperyment
+
+Ustaw tymczasowo początkowe zdrowie gracza na wartość o 3 mniejszą od `MaximumHealth`, a
+następnie podnieś miksturę. Sprawdź, czy wylosowanie większego leczenia nie przekroczy
+maksimum. Powtórz próbę z dużo niższym zdrowiem i porównaj komunikaty.
+
 ### Kryteria ukończenia
 
 - [ ] Mikstura ma własny symbol i jest widoczna na mapie.
@@ -668,6 +705,12 @@ przywraca od 5 do 12 punktów zdrowia. Zdrowie nie może przekroczyć `MaximumHe
 Zastąp ogólnego przeciwnika klasami `Goblin` i `Skeleton`. Obie klasy implementują te same
 interfejsy, ale różnią się symbolem, zdrowiem, obrażeniami i zakresem nagrody. Nie twórz klasy
 bazowej `Enemy`.
+
+### Szybki eksperyment
+
+Ustaw tymczasowo zdrowie szkieleta na `1`, a następnie rozpocznij z nim walkę. Sprawdź, czy
+zostanie pokonany po pierwszym ciosie i nie wykona kontrataku. Przywróć właściwe zdrowie,
+uruchom grę ponownie i porównaj przebieg walki z goblinem.
 
 ### Kryteria ukończenia
 
@@ -682,6 +725,12 @@ bazowej `Enemy`.
 Dodaj `IBlockingElement` z właściwością `IsBlocking`. Żywy przeciwnik blokuje pole. Gracz
 najpierw walczy, a wchodzi na pole dopiero po zwycięstwie. Zebrane przedmioty nie blokują.
 
+### Szybki eksperyment
+
+Zmień na chwilę `IsBlocking` goblina tak, aby zwracało `false`. Podejdź do niego i obserwuj,
+czy gracz najpierw wchodzi na jego pole, czy walczy przed wykonaniem ruchu. Przywróć
+`IsBlocking` zależne od `IsAlive` i porównaj kolejność zdarzeń.
+
 ### Kryteria ukończenia
 
 - [ ] Gra sprawdza blokowanie przez interfejs.
@@ -695,6 +744,12 @@ Dodaj `Key` oraz `LockedChest`. Klucz zwiększa licznik kluczy gracza. Zamknięt
 implementuje `IBlockingElement`. Bez klucza pozostaje aktywna i blokuje ruch. Po użyciu klucz
 znika z ekwipunku, skrzynia przyznaje losową nagrodę i przestaje blokować.
 
+### Szybki eksperyment
+
+Ustaw tymczasowo początkową liczbę kluczy gracza na `1`. Otwórz zamkniętą skrzynię bez
+podnoszenia klucza z mapy i sprawdź stan ekwipunku. Następnie przywróć `0` i potwierdź, że ta
+sama próba kończy się komunikatem o braku klucza.
+
 ### Kryteria ukończenia
 
 - [ ] Klucz można podnieść tylko raz.
@@ -707,6 +762,13 @@ znika z ekwipunku, skrzynia przyznaje losową nagrodę i przestaje blokować.
 
 Przy tworzeniu rozgrywki umieść elementy na losowych wolnych polach. Metoda wyszukująca
 pozycję może zwracać prosty obiekt `Position` z właściwościami `X` i `Y`. Nie używaj `out`.
+
+### Szybki eksperyment
+
+Uruchom grę trzy razy i zapisz pozycje broni oraz obu przeciwników. Sprawdź, czy układ się
+zmienia i czy żaden obiekt nie pojawia się na ścianie, wyjściu albo pozycji startowej gracza.
+Następnie dodaj jeszcze jeden losowo rozmieszczany obiekt i potwierdź, że nie nakłada się na
+pozostałe.
 
 ### Kryteria ukończenia
 
