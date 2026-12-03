@@ -43,9 +43,9 @@ namespace DungeonRider.Core.Game
             MovesCount++;
         }
 
-        public int Attack(Random random)
+        public int Attack()
         {
-            return AttackPower + random.Next(0, 4);
+            return AttackPower + Random.Shared.Next(0, 4);
         }
 
         public void TakeDamage(int damage)

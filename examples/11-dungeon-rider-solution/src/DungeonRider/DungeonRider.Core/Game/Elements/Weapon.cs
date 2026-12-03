@@ -20,7 +20,7 @@ namespace DungeonRider.Core.Game.Elements
             AttackBonus = attackBonus;
         }
 
-        public string Interact(Player player, Random random)
+        public string Interact(Player player)
         {
             player.EquipWeapon(AttackBonus);
             IsActive = false;

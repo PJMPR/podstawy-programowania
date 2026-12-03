@@ -21,9 +21,9 @@ namespace DungeonRider.Core.Game.Elements
             Health = 16;
         }
 
-        public int Attack(Random random)
+        public int Attack()
         {
-            return random.Next(2, 6);
+            return Random.Shared.Next(2, 6);
         }
 
         public void TakeDamage(int damage)
@@ -35,20 +35,20 @@ namespace DungeonRider.Core.Game.Elements
             }
         }
 
-        public string Interact(Player player, Random random)
+        public string Interact(Player player)
         {
             int playerDamage = 0;
             int enemyDamage = 0;
 
             while (IsAlive && player.IsAlive)
             {
-                int damage = player.Attack(random);
+                int damage = player.Attack();
                 TakeDamage(damage);
                 enemyDamage = enemyDamage + damage;
 
                 if (IsAlive)
                 {
-                    damage = Attack(random);
+                    damage = Attack();
                     player.TakeDamage(damage);
                     playerDamage = playerDamage + damage;
                 }
@@ -59,7 +59,7 @@ namespace DungeonRider.Core.Game.Elements
                 return "Goblin zadał łącznie " + playerDamage + " obrażeń. Gracz został pokonany.";
             }
 
-            int reward = random.Next(4, 11);
+            int reward = Random.Shared.Next(4, 11);
             player.AddGold(reward);
             return "Pokonujesz goblina, zadając " + enemyDamage + " obrażeń. Zdobywasz " + reward + " złota.";
         }

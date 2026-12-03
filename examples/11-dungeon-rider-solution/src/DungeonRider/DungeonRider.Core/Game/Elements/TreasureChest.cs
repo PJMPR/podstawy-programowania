@@ -22,9 +22,9 @@ namespace DungeonRider.Core.Game.Elements
             this.maximumGold = maximumGold;
         }
 
-        public string Interact(Player player, Random random)
+        public string Interact(Player player)
         {
-            int amount = random.Next(minimumGold, maximumGold + 1);
+            int amount = Random.Shared.Next(minimumGold, maximumGold + 1);
             player.AddGold(amount);
             IsActive = false;
             return "Otwierasz skrzynię i znajdujesz " + amount + " złota.";

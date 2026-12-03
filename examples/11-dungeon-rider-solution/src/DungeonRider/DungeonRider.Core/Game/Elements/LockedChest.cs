@@ -26,14 +26,14 @@ namespace DungeonRider.Core.Game.Elements
             IsActive = true;
         }
 
-        public string Interact(Player player, Random random)
+        public string Interact(Player player)
         {
             if (!player.UseKey())
             {
                 return "Skrzynia jest zamknięta. Potrzebujesz klucza.";
             }
 
-            int amount = random.Next(20, 41);
+            int amount = Random.Shared.Next(20, 41);
             player.AddGold(amount);
             IsActive = false;
             return "Otwierasz zamkniętą skrzynię i znajdujesz " + amount + " złota.";

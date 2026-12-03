@@ -18,7 +18,7 @@ namespace DungeonRider.Core.Game.Elements
             IsActive = true;
         }
 
-        public string Interact(Player player, Random random)
+        public string Interact(Player player)
         {
             player.AddKey();
             IsActive = false;

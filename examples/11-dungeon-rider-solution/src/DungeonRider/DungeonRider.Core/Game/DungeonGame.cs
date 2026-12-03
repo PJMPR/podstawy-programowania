@@ -8,25 +8,21 @@ namespace DungeonRider.Core.Game
 {
     public class DungeonGame
     {
-        private readonly Random random;
-
         public DungeonMap Map { get; private set; }
         public Player Player { get; private set; }
         public List<IMapElement> Elements { get; private set; }
         public string LastMessage { get; private set; }
 
-        public DungeonGame(DungeonMap map, Player player, Random random)
+        public DungeonGame(DungeonMap map, Player player)
         {
             Map = map;
             Player = player;
-            this.random = random;
             Elements = new List<IMapElement>();
             LastMessage = "Znajdź skarby i dotrzyj do wyjścia.";
         }
 
         public static DungeonGame CreateSample()
         {
-            Random random = new Random();
             DungeonMap map = new DungeonMap(14, 8);
             map.SetField(12, 6, '>');
             map.SetField(5, 3, '#');
@@ -34,7 +30,7 @@ namespace DungeonRider.Core.Game
             map.SetField(7, 3, '#');
 
             Player player = new Player("Ada", 2, 2);
-            DungeonGame game = new DungeonGame(map, player, random);
+            DungeonGame game = new DungeonGame(map, player);
             game.AddRandomElements();
             return game;
         }
@@ -73,8 +69,8 @@ namespace DungeonRider.Core.Game
         {
             while (true)
             {
-                int x = random.Next(1, Map.Width - 1);
-                int y = random.Next(1, Map.Height - 1);
+                int x = Random.Shared.Next(1, Map.Width - 1);
+                int y = Random.Shared.Next(1, Map.Height - 1);
 
                 if (Map.IsWalkable(x, y) &&
                     Map.GetField(x, y) != '>' &&
@@ -159,7 +155,7 @@ namespace DungeonRider.Core.Game
             IInteractable interactable = element as IInteractable;
             if (interactable != null)
             {
-                LastMessage = interactable.Interact(Player, random);
+                LastMessage = interactable.Interact(Player);
             }
         }
 

@@ -47,63 +47,62 @@ Po laboratorium potrafisz:
 W grze nie chcemy, aby każda skrzynia zawsze zawierała tyle samo złota, a każdy cios zadawał
 identyczne obrażenia. Do generowania liczb pseudolosowych służy klasa `Random`.
 
-## Tworzenie generatora
+## Wspólny generator
 
 ```csharp
-Random random = new Random();
+int damage = Random.Shared.Next(3, 9);
 ```
 
-Obiekt `random` jest generatorem. Program korzysta z algorytmu, dlatego otrzymane liczby są
-**pseudolosowe**. Dla gry jest to wystarczające — kolejne wyniki sprawiają wrażenie losowych.
+`Random.Shared` udostępnia jeden wspólny generator. Program korzysta z algorytmu, dlatego
+otrzymane liczby są **pseudolosowe**. Dla gry jest to wystarczające — kolejne wyniki
+sprawiają wrażenie losowych.
 
-W grze utwórz jeden generator i używaj go wielokrotnie. Nie twórz nowego `Random` przed
-każdym losowaniem.
+Nie twórz nowego `Random` przed każdym losowaniem. W tym laboratorium wszystkie obiekty
+korzystają z `Random.Shared`, dlatego generatora nie trzeba przekazywać jako parametru.
 
 ## Metoda `Next`
 
 ```csharp
-int damage = random.Next(3, 9);
+int damage = Random.Shared.Next(3, 9);
 ```
 
 Pierwsza granica należy do przedziału, druga nie. Wynikiem może być liczba od `3` do `8`.
 
 ```text
-random.Next(minimum, maximum)
-            └ włącznie  └ wyłącznie
+Random.Shared.Next(minimum, maximum)
+                   └ włącznie  └ wyłącznie
 ```
 
 Jeżeli chcemy uzyskać wynik od 5 do 15 włącznie, zapisujemy:
 
 ```csharp
-int gold = random.Next(5, 16);
+int gold = Random.Shared.Next(5, 16);
 ```
 
 Można również przekazać tylko górną granicę:
 
 ```csharp
-int index = random.Next(4); // 0, 1, 2 albo 3
+int index = Random.Shared.Next(4); // 0, 1, 2 albo 3
 ```
 
-## Jeden generator w rozgrywce
+## Losowanie wewnątrz obiektu
 
 ```csharp
-public class DungeonGame
+public class TreasureChest
 {
-    private readonly Random random;
-
-    public DungeonGame(Random random)
+    public int DrawGold()
     {
-        this.random = random;
+        return Random.Shared.Next(10, 31);
     }
 }
 ```
 
-Ten sam obiekt może wylosować zawartość skrzyni, obrażenia i nagrodę po walce. W zadaniach
-przekazujemy go do metody interakcji jako zwykły parametr.
+Każdy element może losować potrzebną wartość wewnątrz swojej metody. Interfejs interakcji
+opisuje wtedy wyłącznie kontakt elementu z graczem i nie zawiera generatora.
 
 ## Krótkie sprawdzenie
 
-1. Jakie wyniki może zwrócić `random.Next(2, 6)`?
+1. Jakie wyniki może zwrócić `Random.Shared.Next(2, 6)`?
 2. Jak zapisać losowanie liczby od 10 do 20 włącznie?
 3. Dlaczego gra powinna wielokrotnie używać jednego generatora?
 4. Co oznacza określenie „liczba pseudolosowa”?
@@ -287,14 +286,14 @@ Utwórz interfejs:
 ```csharp
 public interface IInteractable
 {
-    string Interact(Player player, Random random);
+    string Interact(Player player);
 }
 ```
 
 Zwrócony tekst jest komunikatem wyświetlanym pod mapą. Przykładowa implementacja:
 
 ```csharp
-public string Interact(Player player, Random random)
+public string Interact(Player player)
 {
     player.AddGold(Amount);
     IsActive = false;
@@ -309,7 +308,7 @@ IInteractable interactable = element as IInteractable;
 
 if (interactable != null)
 {
-    LastMessage = interactable.Interact(Player, random);
+    LastMessage = interactable.Interact(Player);
 }
 ```
 
@@ -341,7 +340,7 @@ otwierania. Dla przedziału 10–30 każda z tych wartości ma być możliwa.
 
 ### Kryteria ukończenia
 
-- [ ] Skrzynia korzysta z generatora przekazanego do `Interact`.
+- [ ] Skrzynia korzysta z `Random.Shared` wewnątrz metody `Interact`.
 - [ ] Górna granica może zostać wylosowana.
 - [ ] Skrzynię można otworzyć tylko raz.
 - [ ] Po otwarciu skrzynia znika z mapy.
@@ -357,7 +356,7 @@ Po zwycięstwie gracz otrzymuje losową ilość złota.
 ```csharp
 public interface IAttacker
 {
-    int Attack(Random random);
+    int Attack();
 }
 
 public interface IDamageable
@@ -444,7 +443,7 @@ pozycję może zwracać prosty obiekt `Position` z właściwościami `X` i `Y`. 
 - [ ] Element nie pojawia się na pozycji startowej gracza ani na wyjściu.
 - [ ] Dwa aktywne elementy nie zajmują tego samego pola.
 - [ ] Rozmieszczenie zmienia się między uruchomieniami.
-- [ ] Kod korzysta ze zwykłej pętli i jednego generatora `Random`.
+- [ ] Kod korzysta ze zwykłej pętli oraz `Random.Shared`.
 
 ---
 

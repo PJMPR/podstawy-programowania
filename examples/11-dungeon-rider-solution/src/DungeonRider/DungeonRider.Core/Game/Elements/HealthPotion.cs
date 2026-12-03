@@ -18,9 +18,9 @@ namespace DungeonRider.Core.Game.Elements
             IsActive = true;
         }
 
-        public string Interact(Player player, Random random)
+        public string Interact(Player player)
         {
-            int amount = random.Next(5, 13);
+            int amount = Random.Shared.Next(5, 13);
             int healthBefore = player.Health;
             player.Heal(amount);
             int healed = player.Health - healthBefore;
