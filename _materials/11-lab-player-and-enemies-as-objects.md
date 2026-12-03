@@ -104,7 +104,7 @@ opisuje wtedy wyłącznie kontakt elementu z graczem i nie zawiera generatora.
 
 1. Jakie wyniki może zwrócić `Random.Shared.Next(2, 6)`?
 2. Jak zapisać losowanie liczby od 10 do 20 włącznie?
-3. Dlaczego gra powinna wielokrotnie używać jednego generatora?
+3. Dlaczego korzystamy z `Random.Shared`, zamiast tworzyć `new Random()` przed każdym losowaniem?
 4. Co oznacza określenie „liczba pseudolosowa”?
 
 ---
@@ -120,14 +120,220 @@ dotnet build .\src\DungeonRider\DungeonRider.slnx
 dotnet run --project .\src\DungeonRider\DungeonRider.App\DungeonRider.App.csproj
 ```
 
+## Co kontynuujemy z Lab 10?
+
+Starter nie jest nową grą. Powstał przez rozbudowanie końcowego rozwiązania Lab 10. Nadal
+korzystamy z trzech najważniejszych klas utworzonych podczas poprzedniej refaktoryzacji:
+
+- `DungeonMap` jest właścicielem tablicy pól i pilnuje granic mapy,
+- `Player` przechowuje stan jednej postaci,
+- `DungeonGame` łączy mapę z graczem i reprezentuje jedną rozgrywkę.
+
+W Lab 10 przenieśliśmy dane z luźnych zmiennych do obiektów. Dzięki temu w Lab 11 możemy
+dodawać kolejne obiekty świata. Nie cofamy tamtej refaktoryzacji: tablica mapy nadal jest
+prywatna, pozycja nadal należy do gracza, a `Program` nadal nie zmienia tych danych
+bezpośrednio.
+
+```text
+Lab 10                                      Starter Lab 11
+mapa + gracz                         →      mapa + gracz + elementy mapy
+gracz: pozycja i liczniki            →      gracz: zdrowie, złoto i siła ataku
+mapa: ściany, podłoga i wyjście      →      dodatkowe obiekty rysowane nad mapą
+ruch gracza                           →      ruch zakończony interakcją z obiektem
+```
+
+## Struktura projektu
+
+```text
+DungeonRider/
+└── src/
+    └── DungeonRider/
+        ├── DungeonRider.slnx
+        ├── DungeonRider.App/
+        │   ├── Program.cs
+        │   └── UI/
+        │       └── MapRenderer.cs
+        └── DungeonRider.Core/
+            ├── Maps/
+            │   └── DungeonMap.cs
+            └── Game/
+                ├── Player.cs
+                ├── DungeonGame.cs
+                └── Elements/
+                    ├── Gold.cs
+                    ├── Weapon.cs
+                    ├── TreasureChest.cs
+                    └── Enemy.cs
+```
+
+Solucja składa się z dwóch projektów:
+
+- `DungeonRider.App` odpowiada za klawiaturę, konsolę i wyświetlanie,
+- `DungeonRider.Core` zawiera model oraz zasady gry i nie odczytuje klawiatury.
+
+`MapRenderer` może wypisać stan gry, ale nie powinien przyznawać złota ani zadawać obrażeń.
+Klasy z `Core` mogą zmieniać stan rozgrywki, ale nie powinny pytać użytkownika o naciśnięty
+klawisz.
+
+## Od czego rozpocząć czytanie kodu?
+
+Nie czytaj plików w kolejności alfabetycznej. Prześledź program od miejsca uruchomienia do
+wykonania pojedynczego ruchu:
+
+1. Otwórz `DungeonRider.App/Program.cs` i znajdź metodę `Main`.
+2. Przejdź do `DungeonGame.CreateSample`, aby zobaczyć, jakie obiekty tworzą przykładową grę.
+3. Otwórz konstruktory `DungeonMap`, `Player` oraz czterech klas z katalogu `Elements`.
+4. Wróć do pętli w `Main` i sprawdź, jak klawisz jest zamieniany na `dx` oraz `dy`.
+5. Przejdź do `DungeonGame.TryMovePlayer`, która sprawdza ruch i uruchamia interakcję.
+6. Przeczytaj `HandleInteraction`, zwracając uwagę na cztery podobne pętle.
+7. Na końcu otwórz `MapRenderer.Print` oraz `GetSymbol` i sprawdź sposób rysowania mapy.
+
+Ta kolejność odpowiada rzeczywistemu przepływowi programu: najpierw gra powstaje, potem
+użytkownik wydaje polecenie, model zmienia stan, a renderer pokazuje wynik.
+
+## Klasy znane z poprzedniego laboratorium
+
+### `DungeonMap` — plansza i jej stałe pola
+
+Plik: `DungeonRider.Core/Maps/DungeonMap.cs`.
+
+Wewnątrz klasy nadal znajduje się prywatna tablica `char[,] fields`. Przechowuje ona tylko
+podstawowe pola planszy: `#` oznacza ścianę, `.` podłogę, a `>` wyjście.
+
+Metody `GetField`, `SetField`, `IsInside` i `IsWalkable` działają tak samo jak po
+refaktoryzacji z Lab 10. Złoto, broń, skrzynia i przeciwnik **nie są wpisywani do tej
+tablicy**. Są osobnymi obiektami posiadającymi własne pozycje. Dzięki temu pod przedmiotem
+nadal istnieje pole podłogi i nie trzeba odtwarzać go po zebraniu przedmiotu.
+
+### `Player` — stan i proste operacje gracza
+
+Plik: `DungeonRider.Core/Game/Player.cs`.
+
+Do znanych właściwości `Name`, `X`, `Y` oraz `MovesCount` doszły:
+
+- `Health` — aktualne punkty zdrowia,
+- `Gold` — zebrane złoto,
+- `AttackPower` — podstawowa siła ataku.
+
+Stan można odczytać z innych klas, ale zmieniają go metody `MoveTo`, `AddGold`,
+`EquipWeapon` i `TakeDamage`. Przykładowo `TakeDamage` pilnuje, aby zdrowie nie spadło
+poniżej zera. `Program` nie wykonuje przypisania `player.Health = ...`.
+
+W Lab 10 gracz sam sprawdzał ruch w `TryMove`. W starterze Lab 11 decyzja wymagająca mapy
+i elementów została przeniesiona do `DungeonGame.TryMovePlayer`. `Player.MoveTo` zatwierdza
+już sprawdzoną pozycję i zwiększa licznik ruchów.
+
+### `DungeonGame` — koordynator rozgrywki
+
+Plik: `DungeonRider.Core/Game/DungeonGame.cs`.
+
+Klasa nadal przechowuje `Map` i `Player`, ale doszły do niej:
+
+- cztery listy elementów mapy,
+- `LastMessage` z wynikiem ostatniego ruchu lub interakcji,
+- `CreateSample`, które buduje przykładowy poziom,
+- `TryMovePlayer`, które obsługuje próbę ruchu,
+- `HandleInteraction`, które sprawdza obiekt na polu gracza,
+- `IsFinished`, które rozpoznaje zwycięstwo lub porażkę.
+
+`DungeonGame` jest obecnie miejscem, które zna wszystkie konkretne rodzaje elementów. Kod
+działa, ale ta wiedza powoduje powtórzenia. Właśnie tę zależność będziemy stopniowo usuwać.
+
+## Klasy dodane w Lab 11
+
+Wszystkie znajdują się w katalogu `DungeonRider.Core/Game/Elements`. Na razie są zwykłymi,
+niezależnymi klasami i nie implementują żadnego wspólnego interfejsu.
+
 Na mapie znajdują się cztery rodzaje elementów:
 
-| Symbol | Klasa | Działanie |
-|---|---|---|
-| `$` | `Gold` | zwiększa ilość złota |
-| `)` | `Weapon` | zwiększa siłę ataku |
-| `C` | `TreasureChest` | przekazuje zawartość skrzyni |
-| `E` | `Enemy` | wymienia ciosy z graczem |
+| Symbol | Klasa | Najważniejszy stan | Działanie |
+|---|---|---|---|
+| `$` | `Gold` | `Amount`, `Collected` | zwiększa ilość złota i oznacza się jako zebrane |
+| `)` | `Weapon` | `AttackBonus`, `Collected` | zwiększa siłę ataku i oznacza się jako zebrana |
+| `C` | `TreasureChest` | `GoldAmount`, `Opened` | przekazuje zawartość i oznacza się jako otwarta |
+| `E` | `Enemy` | `Health`, `Damage`, `IsAlive` | otrzymuje obrażenia i kontratakuje, jeżeli żyje |
+
+Każda klasa ma też `X`, `Y` i `Symbol`. Te powtarzające się właściwości są pierwszą
+wskazówką, że różne klasy opisują ten sam ogólny rodzaj pojęcia: element znajdujący się na
+mapie.
+
+Element usunięty z gry nie jest od razu kasowany z listy. Złoto i broń mają właściwość
+`Collected`, skrzynia `Opened`, a przeciwnik `IsAlive`. Renderer i logika interakcji
+pomijają obiekty, które nie powinny być już aktywne.
+
+## Jak powstaje przykładowa rozgrywka?
+
+Metoda `DungeonGame.CreateSample` wykonuje kolejno następujące operacje:
+
+1. Tworzy mapę o wymiarach 12 × 7.
+2. Ustawia wyjście oraz dwie dodatkowe ściany.
+3. Tworzy gracza na pozycji `(2, 2)`.
+4. Tworzy obiekt `DungeonGame` łączący mapę z graczem.
+5. Dodaje do osobnych list złoto, broń, skrzynię i przeciwnika.
+6. Zwraca kompletny obiekt gotowy do przekazania rendererowi i pętli gry.
+
+```csharp
+DungeonGame game = DungeonGame.CreateSample();
+```
+
+Po tym jednym wywołaniu zmienna `game` prowadzi do całego stanu aktualnej rozgrywki.
+
+## Co dzieje się po naciśnięciu klawisza?
+
+Dla przykładu prześledź naciśnięcie klawisza `D`:
+
+```text
+Program odczytuje D
+        ↓
+ustawia dx = 1 oraz dy = 0
+        ↓
+wywołuje game.TryMovePlayer(1, 0)
+        ↓
+DungeonGame oblicza następną pozycję
+        ↓
+DungeonMap.IsWalkable sprawdza ścianę i granice
+        ↓
+Player.MoveTo zatwierdza ruch
+        ↓
+DungeonGame.HandleInteraction sprawdza element na nowym polu
+        ↓
+MapRenderer.Print wyświetla zmieniony stan
+```
+
+Jeżeli pole jest ścianą, `TryMovePlayer` ustawia komunikat „Ruch zablokowany” i nie zmienia
+pozycji. Jeżeli ruch się uda, gracz zmienia pozycję, a następnie gra szuka obiektu na nowym
+polu.
+
+## Jak działa interakcja w starterze?
+
+`HandleInteraction` nie ma jeszcze wspólnego sposobu obsługi elementów. Wykonuje cztery
+osobne pętle: przeszukuje kolejno `GoldItems`, `Weapons`, `Chests` oraz `Enemies`.
+
+Po znalezieniu obiektu metoda sama wykonuje odpowiednią operację, na przykład:
+
+```csharp
+Player.AddGold(gold.Amount);
+gold.Collect();
+```
+
+Oznacza to, że `DungeonGame` zna zarówno sposób wyszukiwania każdego typu, jak i szczegóły
+jego działania. Kod jest celowo napisany w ten sposób, aby kolejne zadania pokazały problem
+i pozwoliły go rozwiązać przez refaktoryzację.
+
+## Jak powstaje obraz mapy?
+
+`MapRenderer.Print` przechodzi przez wszystkie współrzędne planszy. Dla każdego pola stosuje
+następującą kolejność:
+
+1. jeżeli na polu stoi gracz — wyświetla `@`,
+2. w przeciwnym razie `GetSymbol` szuka aktywnego elementu,
+3. jeżeli elementu nie ma — wyświetla znak z `DungeonMap`.
+
+Elementy są więc rysowane „nad” podłogą, a gracz „nad” elementami. `GetSymbol` zawiera
+jednak cztery niemal identyczne pętle. To drugi, obok `HandleInteraction`, punkt wymagający
+zmiany podczas refaktoryzacji.
+
+## Gdzie znajduje się problem do rozwiązania?
 
 Program działa, ale `DungeonGame` przechowuje cztery listy:
 
@@ -141,12 +347,29 @@ public List<Enemy> Enemies { get; private set; }
 `MapRenderer.GetSymbol` przeszukuje każdą listę osobno. Metoda `HandleInteraction` robi to
 samo, a następnie sama wie, jak zmienić gracza i element.
 
+Dodanie jednego nowego rodzaju elementu wymaga obecnie:
+
+1. utworzenia klasy,
+2. dodania kolejnej listy do `DungeonGame`,
+3. utworzenia listy w konstruktorze,
+4. dodania obiektu w `CreateSample`,
+5. dodania pętli w `HandleInteraction`,
+6. dodania pętli w `MapRenderer.GetSymbol`.
+
+Program jest poprawny, ale trudno go rozszerzać. Zadania 1–3 nie zmienią celu gry. Zmienią
+strukturę kodu tak, aby nowy element można było dodać bez rozbudowywania wszystkich tych
+miejsc.
+
 ### Analiza przed zmianami
 
-1. Jakie właściwości powtarzają się w klasach elementów?
-2. Ile miejsc trzeba zmienić, aby dodać miksturę?
-3. Dlaczego renderer nie powinien znać zasad otwierania skrzyni?
-4. Który obiekt powinien wiedzieć, co dzieje się po podniesieniu broni?
+1. Które pliki należą do warstwy aplikacji, a które do modelu gry?
+2. Jakie dane nadal przechowuje tablica `DungeonMap`, a jakie istnieją jako osobne obiekty?
+3. Jakie właściwości powtarzają się we wszystkich klasach z katalogu `Elements`?
+4. Ile miejsc trzeba obecnie zmienić, aby dodać miksturę?
+5. Dlaczego `MapRenderer` nie powinien znać zasad otwierania skrzyni?
+6. Który obiekt powinien wiedzieć, co dzieje się po podniesieniu broni?
+7. Dlaczego interakcja jest sprawdzana dopiero po poprawnym ruchu?
+8. Które dwie metody zawierają najbardziej widoczne powtórzenia?
 
 ---
 
