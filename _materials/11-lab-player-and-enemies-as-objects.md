@@ -4,7 +4,7 @@ title: "Laboratorium 11 — parametry ref i out"
 kind: lab
 week: 11
 summary: "Przekazywanie argumentów przez referencję oraz różnice między typami wartościowymi i referencyjnymi."
-published: false
+published: true
 content_ready: false
 ---
 
