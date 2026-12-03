@@ -5,7 +5,7 @@ kind: lab
 week: 11
 summary: "Przekazywanie argumentów przez referencję oraz różnice między typami wartościowymi i referencyjnymi."
 published: true
-content_ready: false
+content_ready: true
 ---
 
 ## Cel laboratorium
