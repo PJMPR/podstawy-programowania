@@ -11,7 +11,7 @@ namespace DungeonRider.App
             DungeonGame game = DungeonGame.CreateSample();
             string message = "";
 
-            while (!game.IsFinished)
+            while (!game.IsFinished())
             {
                 Console.Clear();
                 MapRenderer.Print(game);
@@ -51,24 +51,19 @@ namespace DungeonRider.App
 
                 if (dx != 0 || dy != 0)
                 {
-                    bool playerMoved = game.Player.TryMove(dx, dy, game.Map);
-
-                    if (!playerMoved)
-                    {
-                        message = "Ruch zablokowany.";
-                    }
-                    else if (game.IsAtExit && !game.IsFinished)
-                    {
-                        message = "Wyjście jest zamknięte. Pozostałe skarby: " +
-                                  game.RemainingTreasures + ".";
-                    }
+                    game.TryMovePlayer(dx, dy);
+                    message = game.LastMessage;
                 }
             }
 
             Console.Clear();
             MapRenderer.Print(game);
 
-            if (game.IsFinished)
+            if (game.Player.Health == 0)
+            {
+                Console.WriteLine("Gracz został pokonany.");
+            }
+            else if (game.IsFinished())
             {
                 Console.WriteLine("Dotarłeś do wyjścia!");
             }

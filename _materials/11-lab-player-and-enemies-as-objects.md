@@ -1,481 +1,478 @@
 ---
 layout: material
-title: "Laboratorium 11 — parametry ref i out"
+title: "Laboratorium 11 — DungeonRider: interfejsy i interakcje"
 kind: lab
 week: 11
-summary: "Przekazywanie argumentów przez referencję oraz różnice między typami wartościowymi i referencyjnymi."
+summary: "Refaktoryzacja elementów mapy do wspólnych interfejsów oraz rozbudowa gry o skarby, walkę i losowe zdarzenia."
 published: true
 content_ready: true
 ---
 
+<aside class="material-callout callout-note">
+<strong>Kod startowy</strong>
+<p>Kod startowy zostanie przekazany przez prowadzącego w ramach assignmentu na platformie <code>classroom50.org</code>. Projekt jest działającą grą bez interfejsów. Nie tworzysz gry od początku — refaktoryzujesz istniejący kod.</p>
+</aside>
+
 ## Cel laboratorium
 
-Podczas tego laboratorium nauczysz się przekazywać argumenty do metod za pomocą słów
-kluczowych `ref` i `out`. Zobaczysz również, dlaczego skutki wywołania metody zależą od
-tego, czy przekazana zmienna przechowuje wartość, czy referencję do obiektu.
+Mapa DungeonRider zawiera złoto, broń, skrzynię i przeciwnika. Każda klasa przechowuje
+pozycję oraz symbol, lecz gra ma dla niej osobną listę, osobną pętlę renderującą i osobny
+fragment obsługujący interakcję. Dodanie kolejnego elementu wymaga zmian w wielu miejscach.
+
+Podczas laboratorium zachowasz dotychczasowe działanie programu i krok po kroku zastąpisz
+powtarzalny kod wspólnymi interfejsami.
+
+```text
+osobne listy → IMapElement → wspólna lista → IInteractable → nowe elementy → walka
+```
 
 Po laboratorium potrafisz:
 
-- wyjaśnić, jak domyślnie przekazywane są argumenty w C#,
-- zastosować `ref`, gdy metoda ma odczytać i zmienić istniejącą zmienną,
-- zastosować `out`, gdy metoda ma przekazać dodatkowy wynik,
-- odróżnić zmianę obiektu od zmiany zmiennej wskazującej na obiekt,
-- przewidzieć rezultat wywołania metody dla typu wartościowego i referencyjnego.
+- zdefiniować prosty interfejs i zaimplementować go w kilku niezależnych klasach,
+- przechowywać różne obiekty w jednej kolekcji opisanej wspólnym interfejsem,
+- wywołać zachowanie bez sprawdzania konkretnej klasy obiektu,
+- przygotować interfejsy potrzebne do walki,
+- generować liczby pseudolosowe za pomocą klasy `Random`,
+- rozdzielić odpowiedzialności mapy, elementów i rozgrywki.
+
+<aside class="material-callout callout-note">
+<strong>Ograniczenia</strong>
+<p>Nie używaj dziedziczenia klas, LINQ, lambd, delegatów, <code>record</code>, parametrów <code>ref</code> ani <code>out</code>. Korzystaj ze zwykłych klas, interfejsów, list, pętli, metod i instrukcji warunkowych.</p>
+</aside>
 
 ---
 
-# Wprowadzenie teoretyczne — `ref` i `out` w metodach C#
+# Wprowadzenie — liczby pseudolosowe i klasa `Random`
 
-## 1. Co metoda otrzymuje bez `ref` i `out`?
+W grze nie chcemy, aby każda skrzynia zawsze zawierała tyle samo złota, a każdy cios zadawał
+identyczne obrażenia. Do generowania liczb pseudolosowych służy klasa `Random`.
 
-W C# argumenty są domyślnie przekazywane **przez wartość**. Parametr metody otrzymuje
-kopię zawartości zmiennej użytej podczas wywołania.
-
-Dla typu wartościowego, na przykład `int`, kopiowana jest sama liczba:
+## Tworzenie generatora
 
 ```csharp
-void AddPoint(int score)
-{
-    score++;
-}
-
-int playerScore = 10;
-AddPoint(playerScore);
-
-Console.WriteLine(playerScore); // 10
+Random random = new Random();
 ```
 
-Parametr `score` jest osobną zmienną lokalną. Metoda zwiększa jego wartość, ale nie zmienia
-zmiennej `playerScore` znajdującej się poza metodą.
+Obiekt `random` jest generatorem. Program korzysta z algorytmu, dlatego otrzymane liczby są
+**pseudolosowe**. Dla gry jest to wystarczające — kolejne wyniki sprawiają wrażenie losowych.
+
+W grze utwórz jeden generator i używaj go wielokrotnie. Nie twórz nowego `Random` przed
+każdym losowaniem.
+
+## Metoda `Next`
+
+```csharp
+int damage = random.Next(3, 9);
+```
+
+Pierwsza granica należy do przedziału, druga nie. Wynikiem może być liczba od `3` do `8`.
 
 ```text
-playerScore: 10  ──kopia──>  score: 10
-                              score: 11
-
-po zakończeniu metody playerScore nadal ma wartość 10
+random.Next(minimum, maximum)
+            └ włącznie  └ wyłącznie
 ```
 
-Jeśli metoda ma tylko obliczyć nową wartość, najczęściej najczytelniej jest ją zwrócić:
+Jeżeli chcemy uzyskać wynik od 5 do 15 włącznie, zapisujemy:
 
 ```csharp
-int AddPoint(int score)
+int gold = random.Next(5, 16);
+```
+
+Można również przekazać tylko górną granicę:
+
+```csharp
+int index = random.Next(4); // 0, 1, 2 albo 3
+```
+
+## Jeden generator w rozgrywce
+
+```csharp
+public class DungeonGame
 {
-    return score + 1;
-}
+    private readonly Random random;
 
-playerScore = AddPoint(playerScore);
-```
-
-`ref` i `out` stosujemy wtedy, gdy sygnatura metody ma informować, że metoda pracuje
-bezpośrednio na zmiennej przekazanej przez kod wywołujący.
-
-## 2. Parametr `ref` — praca na istniejącej zmiennej
-
-Słowo kluczowe `ref` pozwala metodzie odczytać i zmienić zmienną należącą do kodu
-wywołującego. Metoda uzyskuje dostęp do tej samej zmiennej zamiast do niezależnej kopii.
-
-`ref` zapisujemy zarówno w deklaracji metody, jak i podczas jej wywołania:
-
-```csharp
-void AddPoint(ref int score)
-{
-    score++;
-}
-
-int playerScore = 10;
-AddPoint(ref playerScore);
-
-Console.WriteLine(playerScore); // 11
-```
-
-Zapis `ref` przy wywołaniu jest celowo widoczny. Osoba czytająca kod od razu wie, że metoda
-może zmienić zmienną `playerScore`.
-
-### Zmienna przekazywana przez `ref` musi mieć wartość
-
-Metoda może odczytać parametr `ref` jeszcze przed jego zmianą. Z tego powodu argument musi
-zostać wcześniej zainicjalizowany:
-
-```csharp
-void Double(ref int number)
-{
-    number *= 2;
-}
-
-int value = 7;
-Double(ref value);
-
-Console.WriteLine(value); // 14
-```
-
-Poniższy kod się nie skompiluje:
-
-```csharp
-int value;
-// Double(ref value); // błąd: value nie ma jeszcze wartości
-```
-
-### Kilka parametrów `ref`
-
-Metoda może zmienić więcej niż jedną zmienną. Klasycznym przykładem jest zamiana wartości:
-
-```csharp
-void Swap(ref int first, ref int second)
-{
-    int temporary = first;
-    first = second;
-    second = temporary;
-}
-
-int left = 3;
-int right = 8;
-
-Swap(ref left, ref right);
-
-Console.WriteLine(left);  // 8
-Console.WriteLine(right); // 3
-```
-
-Bez `ref` metoda zamieniłaby wyłącznie lokalne kopie, a `left` i `right` pozostałyby bez
-zmian.
-
-## 3. Parametr `out` — przekazanie wyniku z metody
-
-Parametr `out` służy do przekazania wartości **z metody do kodu wywołującego**. Zmienna
-przekazywana jako argument nie musi mieć wcześniejszej wartości, ale metoda musi przypisać
-wartość do parametru `out` przed zakończeniem.
-
-```csharp
-void GetStartingPosition(out int x, out int y)
-{
-    x = 2;
-    y = 5;
-}
-
-int playerX;
-int playerY;
-
-GetStartingPosition(out playerX, out playerY);
-Console.WriteLine($"Pozycja: ({playerX}, {playerY})");
-```
-
-`out` również zapisujemy w dwóch miejscach: w deklaracji metody i przy jej wywołaniu.
-Zmienne można zadeklarować bezpośrednio podczas wywołania:
-
-```csharp
-GetStartingPosition(out int playerX, out int playerY);
-Console.WriteLine($"Pozycja: ({playerX}, {playerY})");
-```
-
-### `out` w metodach typu `Try...`
-
-W bibliotece .NET często spotkasz metody, których nazwa zaczyna się od `Try`. Zwracają one
-`bool` informujący, czy operacja się udała, a właściwy wynik przekazują przez `out`.
-
-```csharp
-Console.Write("Podaj liczbę punktów: ");
-string? text = Console.ReadLine();
-
-if (int.TryParse(text, out int score))
-{
-    Console.WriteLine($"Wczytano: {score}");
-}
-else
-{
-    Console.WriteLine("To nie jest poprawna liczba całkowita.");
-}
-```
-
-Wartość zwracana przez `TryParse` informuje o powodzeniu, a parametr `score` przechowuje
-wynik konwersji. Po wywołaniu zmienna `score` jest przypisana niezależnie od wyniku metody.
-
-Własna metoda może korzystać z tego samego wzorca:
-
-```csharp
-bool TryDivide(int dividend, int divisor, out int result)
-{
-    if (divisor == 0)
+    public DungeonGame(Random random)
     {
-        result = 0;
-        return false;
+        this.random = random;
     }
-
-    result = dividend / divisor;
-    return true;
 }
 ```
 
-Każda ścieżka kończąca metodę przypisuje wartość do `result`. Bez przypisania w gałęzi
-obsługującej dzielenie przez zero kod nie skompilowałby się.
-
-## 4. Najważniejsza różnica między `ref` i `out`
-
-Oba słowa kluczowe przekazują zmienną przez referencję, ale opisują inny zamiar metody.
-
-| Pytanie | `ref` | `out` |
-|---|---|---|
-| Czy argument musi mieć wartość przed wywołaniem? | tak | nie |
-| Czy metoda może od razu odczytać parametr? | tak | nie, najpierw musi go przypisać |
-| Czy metoda musi przypisać wartość przed zakończeniem? | nie | tak |
-| Typowy cel | modyfikacja istniejącej wartości | przekazanie dodatkowego wyniku |
-| Przykład | `Swap(ref a, ref b)` | `int.TryParse(text, out number)` |
-
-Praktyczna reguła:
-
-- użyj `ref`, gdy metoda ma pracować na **już istniejącej wartości**,
-- użyj `out`, gdy zmienna ma otrzymać **wynik wytworzony przez metodę**.
-
-## 5. Typ wartościowy a typ referencyjny
-
-Podział na typy wartościowe i referencyjne określa, co znajduje się w zmiennej i co zostaje
-skopiowane podczas zwykłego przekazania argumentu.
-
-### Typ wartościowy
-
-Zmienna typu wartościowego przechowuje bezpośrednio swoją wartość. Do tej grupy należą
-między innymi typy liczbowe, `bool`, `char`, typy wyliczeniowe `enum` i struktury `struct`.
-
-```csharp
-int first = 10;
-int second = first;
-
-second = 25;
-
-Console.WriteLine(first);  // 10
-Console.WriteLine(second); // 25
-```
-
-`second` otrzymuje kopię liczby. Późniejsza zmiana jednej zmiennej nie wpływa na drugą.
-
-### Typ referencyjny
-
-Zmienna typu referencyjnego przechowuje referencję wskazującą na obiekt. Do typów
-referencyjnych należą między innymi klasy, tablice, delegaty i `string`.
-
-```csharp
-class Player
-{
-    public int Health { get; set; }
-}
-
-Player first = new Player { Health = 100 };
-Player second = first;
-
-second.Health = 60;
-
-Console.WriteLine(first.Health);  // 60
-Console.WriteLine(second.Health); // 60
-```
-
-Skopiowana została referencja, a nie cały obiekt. Obie zmienne wskazują na tego samego
-gracza.
-
-```text
-first  ──────┐
-             ├──> obiekt Player { Health = 60 }
-second ──────┘
-```
-
-<aside class="material-callout callout-note">
-<strong>Typ prosty a typ wartościowy</strong>
-<p>Określenie „typ prosty” bywa używane potocznie dla liczb, <code>bool</code> i <code>char</code>. Precyzyjny termin w C# to <strong>typ wartościowy</strong>. Nie każdy typ wartościowy jest prosty — własna struktura <code>struct</code> także jest typem wartościowym.</p>
-</aside>
-
-## 6. Typ referencyjny bez `ref`
-
-Argument typu referencyjnego bez słowa `ref` nadal jest przekazywany **przez wartość**.
-Kopiowana jest jednak referencja do obiektu, a nie sam obiekt.
-
-Dlatego metoda może zmienić stan obiektu bez użycia `ref`:
-
-```csharp
-void TakeDamage(Player player, int damage)
-{
-    player.Health -= damage;
-}
-
-Player hero = new Player { Health = 100 };
-TakeDamage(hero, 30);
-
-Console.WriteLine(hero.Health); // 70
-```
-
-Parametr `player` i zmienna `hero` zawierają dwie kopie tej samej referencji. Zmiana
-`player.Health` dotyczy wspólnego obiektu, dlatego jest widoczna po zakończeniu metody.
-
-Metoda bez `ref` nie może natomiast podmienić zmiennej `hero`, aby wskazywała na inny obiekt:
-
-```csharp
-void ReplacePlayer(Player player)
-{
-    player = new Player { Health = 200 };
-}
-
-Player hero = new Player { Health = 100 };
-ReplacePlayer(hero);
-
-Console.WriteLine(hero.Health); // 100
-```
-
-Przypisanie zmienia tylko lokalną kopię referencji przechowywaną w parametrze `player`.
-Zmienna `hero` nadal wskazuje na pierwszy obiekt.
-
-## 7. Typ referencyjny z `ref`
-
-Jeżeli metoda ma zmienić samą zmienną referencyjną, czyli sprawić, aby wskazywała na inny
-obiekt, parametr musi otrzymać modyfikator `ref`:
-
-```csharp
-void ReplacePlayer(ref Player player)
-{
-    player = new Player { Health = 200 };
-}
-
-Player hero = new Player { Health = 100 };
-ReplacePlayer(ref hero);
-
-Console.WriteLine(hero.Health); // 200
-```
-
-| Operacja w metodzie | Czy wymaga `ref`? | Co zostaje zmienione? |
-|---|---|---|
-| `player.Health = 50` | nie | stan obiektu |
-| `player = new Player()` | tak, jeśli zmiana ma być widoczna poza metodą | zmienna wskazująca na obiekt |
-
-`ref` nie jest wymagane tylko dlatego, że parametr ma typ referencyjny. Jest potrzebne,
-gdy metoda ma zmienić zawartość samej zmiennej przekazanej jako argument.
-
-## 8. `out` i typ referencyjny
-
-Parametr `out` może mieć zarówno typ wartościowy, jak i referencyjny. Metoda może w ten
-sposób utworzyć obiekt i przekazać jego referencję do kodu wywołującego:
-
-```csharp
-bool TryCreatePlayer(string? name, out Player? player)
-{
-    if (string.IsNullOrWhiteSpace(name))
-    {
-        player = null;
-        return false;
-    }
-
-    player = new Player { Health = 100 };
-    return true;
-}
-```
-
-Metoda musi przypisać parametr `player` na każdej ścieżce — albo referencję do nowego
-obiektu, albo `null`.
-
-## 9. Porównanie wszystkich przypadków
-
-| Rodzaj parametru | Co otrzymuje metoda? | Czy zmiana jest widoczna poza metodą? |
-|---|---|---|
-| typ wartościowy bez `ref` | kopię wartości | nie |
-| typ wartościowy z `ref` | dostęp do zmiennej wywołującego | tak |
-| typ wartościowy z `out` | miejsce na wynik | tak, metoda musi przypisać wynik |
-| typ referencyjny bez `ref` | kopię referencji | zmiana obiektu: tak; podmiana referencji: nie |
-| typ referencyjny z `ref` | dostęp do zmiennej przechowującej referencję | tak, również podmiana obiektu |
-| typ referencyjny z `out` | miejsce na wynikową referencję | tak, metoda musi ją przypisać |
-
-## 10. Kiedy nie używać `ref` i `out`?
-
-Możliwość zmiany argumentu nie oznacza, że każda metoda powinna z niej korzystać. Zwykła
-wartość zwracana jest często prostsza:
-
-```csharp
-int Heal(int health, int amount)
-{
-    return health + amount;
-}
-
-health = Heal(health, 20);
-```
-
-Rozważ `ref` lub `out`, gdy:
-
-- metoda z założenia modyfikuje kilka istniejących zmiennych,
-- potrzebujesz zwrócić informację o powodzeniu i dodatkowy wynik,
-- realizujesz czytelny wzorzec `Try...`,
-- zmiana zmiennej wywołującego jest istotną częścią działania metody.
-
-Nie używaj ich tylko po to, aby uniknąć jednej instrukcji przypisania. Metoda zmieniająca
-argument ma efekt uboczny, który powinien być uzasadniony i widoczny w jej sposobie użycia.
-
-## Typowe błędy
-
-### Brak `ref` albo `out` przy wywołaniu
-
-```csharp
-int score = 10;
-// AddPoint(score); // błąd: parametr metody jest oznaczony jako ref
-AddPoint(ref score);
-```
-
-Modyfikator musi występować po obu stronach: w deklaracji metody i w wywołaniu.
-
-### Przekazanie niezainicjalizowanej zmiennej przez `ref`
-
-```csharp
-int number;
-// Double(ref number); // błąd
-```
-
-`ref` pozwala czytać dotychczasową wartość, więc zmienna musi ją wcześniej otrzymać.
-
-### Brak przypisania parametru `out`
-
-```csharp
-bool TryGetReward(bool won, out int gold)
-{
-    if (!won)
-    {
-        gold = 0;
-        return false;
-    }
-
-    gold = 25;
-    return true;
-}
-```
-
-Każda możliwa ścieżka zakończenia metody musi przypisać parametr `out`.
-
-### Dodawanie `ref` do każdego parametru klasy
-
-```csharp
-void TakeDamage(Player player, int damage)
-{
-    player.Health -= damage;
-}
-```
-
-Do zmiany właściwości obiektu `ref` nie jest potrzebne. Byłoby potrzebne dopiero wtedy,
-gdy metoda miałaby podmienić zmienną `player` po stronie wywołującego.
+Ten sam obiekt może wylosować zawartość skrzyni, obrażenia i nagrodę po walce. W zadaniach
+przekazujemy go do metody interakcji jako zwykły parametr.
 
 ## Krótkie sprawdzenie
 
-1. Dlaczego zwykła metoda `AddPoint(int score)` nie zmienia zmiennej przekazanej jako argument?
-2. Dlaczego argument przekazywany przez `ref` musi być wcześniej zainicjalizowany?
-3. Jakiego przypisania kompilator wymaga od metody z parametrem `out`?
-4. Co zwraca `int.TryParse`, a co przekazuje przez parametr `out`?
-5. Dlaczego zmiana właściwości obiektu jest widoczna bez użycia `ref`?
-6. Dlaczego przypisanie `player = new Player()` bez `ref` nie podmienia zmiennej wywołującego?
-7. Kiedy zwykły `return` będzie czytelniejszy od parametru `ref`?
-
-## Podsumowanie
-
-- Bez modyfikatora argument jest przekazywany przez wartość.
-- `ref` udostępnia metodzie istniejącą, wcześniej zainicjalizowaną zmienną.
-- `out` służy do przekazania wyniku i wymaga przypisania wartości w metodzie.
-- Dla typu wartościowego kopiowana jest wartość.
-- Dla typu referencyjnego kopiowana jest referencja do obiektu.
-- Stan obiektu można zmienić bez `ref`, ale podmiana zmiennej wskazującej na obiekt wymaga
-  `ref` albo `out`.
-- `ref` i `out` warto stosować wtedy, gdy jasno opisują sposób przepływu danych w metodzie.
+1. Jakie wyniki może zwrócić `random.Next(2, 6)`?
+2. Jak zapisać losowanie liczby od 10 do 20 włącznie?
+3. Dlaczego gra powinna wielokrotnie używać jednego generatora?
+4. Co oznacza określenie „liczba pseudolosowa”?
 
 ---
 
-# Zadania laboratoryjne
+# Część 1. Punkt wyjścia — działająca gra bez interfejsów
 
-Treść zadań zostanie uzupełniona w kolejnym etapie przygotowania laboratorium.
+## Starter
+
+Uruchom projekt:
+
+```powershell
+dotnet build .\src\DungeonRider\DungeonRider.slnx
+dotnet run --project .\src\DungeonRider\DungeonRider.App\DungeonRider.App.csproj
+```
+
+Na mapie znajdują się cztery rodzaje elementów:
+
+| Symbol | Klasa | Działanie |
+|---|---|---|
+| `$` | `Gold` | zwiększa ilość złota |
+| `)` | `Weapon` | zwiększa siłę ataku |
+| `C` | `TreasureChest` | przekazuje zawartość skrzyni |
+| `E` | `Enemy` | wymienia ciosy z graczem |
+
+Program działa, ale `DungeonGame` przechowuje cztery listy:
+
+```csharp
+public List<Gold> GoldItems { get; private set; }
+public List<Weapon> Weapons { get; private set; }
+public List<TreasureChest> Chests { get; private set; }
+public List<Enemy> Enemies { get; private set; }
+```
+
+`MapRenderer.GetSymbol` przeszukuje każdą listę osobno. Metoda `HandleInteraction` robi to
+samo, a następnie sama wie, jak zmienić gracza i element.
+
+### Analiza przed zmianami
+
+1. Jakie właściwości powtarzają się w klasach elementów?
+2. Ile miejsc trzeba zmienić, aby dodać miksturę?
+3. Dlaczego renderer nie powinien znać zasad otwierania skrzyni?
+4. Który obiekt powinien wiedzieć, co dzieje się po podniesieniu broni?
+
+---
+
+# Część 2. Refaktoryzacja krok po kroku — zadania 1–3
+
+Po każdym zadaniu uruchom `dotnet build` i grę. Refaktoryzacja nie powinna usuwać żadnego
+dotychczasowego elementu ani zmieniać jego symbolu.
+
+## Zadanie 1 — wspólny kontrakt elementu mapy
+
+<div class="refactor-context">
+<p><strong>Miejsce zmiany:</strong> utwórz katalog <code>Game/Interfaces</code> i plik <code>IMapElement.cs</code>; następnie zmień klasy <code>Gold</code>, <code>Weapon</code>, <code>TreasureChest</code> oraz <code>Enemy</code>.</p>
+<p><strong>Problem:</strong> wszystkie klasy mają pozycję i symbol, ale kod nie posiada wspólnego typu, którym można opisać element mapy.</p>
+<p><strong>Cel kroku:</strong> nazwać wspólny kontrakt i umożliwić rendererowi pracę z dowolnym elementem bez znajomości jego klasy.</p>
+<p><strong>Kontrola:</strong> każdą z czterech klas można przypisać do zmiennej typu <code>IMapElement</code>, a gra nadal wyświetla te same symbole.</p>
+</div>
+
+<p class="refactor-label refactor-before">Kod ze startera — podobne właściwości nie mają wspólnego typu</p>
+
+```csharp
+public class Gold
+{
+    public int X { get; private set; }
+    public int Y { get; private set; }
+    public char Symbol { get; private set; }
+    public bool Collected { get; private set; }
+}
+```
+
+Utwórz interfejs:
+
+```csharp
+public interface IMapElement
+{
+    int X { get; }
+    int Y { get; }
+    char Symbol { get; }
+    bool IsActive { get; }
+}
+```
+
+`IsActive` mówi rendererowi, czy obiekt nadal powinien znajdować się na mapie. Zebrane złoto,
+otwarta skrzynia i pokonany przeciwnik przestają być aktywne.
+
+<p class="refactor-label refactor-after">Kod po zmianie — klasa deklaruje realizowany kontrakt</p>
+
+```csharp
+public class Gold : IMapElement
+{
+    public int X { get; private set; }
+    public int Y { get; private set; }
+    public char Symbol { get; private set; }
+    public bool IsActive { get; private set; }
+}
+```
+
+Nie twórz klasy bazowej. Każda zwykła klasa samodzielnie implementuje `IMapElement`.
+
+### Kryteria ukończenia
+
+- [ ] Istnieje interfejs `IMapElement`.
+- [ ] Interfejs zawiera pozycję, symbol i informację o aktywności.
+- [ ] Wszystkie cztery klasy implementują interfejs.
+- [ ] Zebranie lub otwarcie elementu ustawia `IsActive` na `false`.
+- [ ] Projekt buduje się i zachowuje dotychczasowe działanie.
+
+## Zadanie 2 — jedna kolekcja i jeden sposób renderowania
+
+<div class="refactor-context">
+<p><strong>Miejsce zmiany:</strong> właściwości i konstruktor klasy <code>DungeonGame</code>, metoda <code>CreateSample</code> oraz <code>MapRenderer.GetSymbol</code>.</p>
+<p><strong>Problem:</strong> osobna lista dla każdego typu powoduje powtarzanie pętli. Każdy nowy element wymaga zmiany modelu gry i renderera.</p>
+<p><strong>Cel kroku:</strong> zastąpić cztery listy jedną kolekcją <code>List&lt;IMapElement&gt;</code> i wyszukiwać symbol jedną pętlą.</p>
+<p><strong>Kontrola:</strong> <code>DungeonGame</code> nie zawiera już właściwości <code>GoldItems</code>, <code>Weapons</code>, <code>Chests</code> ani <code>Enemies</code>.</p>
+</div>
+
+<p class="refactor-label refactor-before">Kod ze startera — osobne kolekcje</p>
+
+```csharp
+public List<Gold> GoldItems { get; private set; }
+public List<Weapon> Weapons { get; private set; }
+public List<TreasureChest> Chests { get; private set; }
+public List<Enemy> Enemies { get; private set; }
+```
+
+<p class="refactor-label refactor-after">Kod po zmianie — jedna kolekcja</p>
+
+```csharp
+public List<IMapElement> Elements { get; private set; }
+
+Elements = new List<IMapElement>();
+Elements.Add(new Gold(3, 2, 8));
+Elements.Add(new Weapon(6, 2, 3));
+Elements.Add(new TreasureChest(8, 4, 15));
+Elements.Add(new Enemy(3, 5, 10, 3));
+```
+
+Dodaj do `DungeonGame` metodę wyszukującą aktywny element na podanej pozycji. Nie używaj
+LINQ ani parametrów `out`:
+
+```csharp
+public IMapElement GetElementAt(int x, int y)
+{
+    for (int i = 0; i < Elements.Count; i++)
+    {
+        IMapElement element = Elements[i];
+        if (element.IsActive && element.X == x && element.Y == y)
+        {
+            return element;
+        }
+    }
+
+    return null;
+}
+```
+
+Renderer pobiera element i wyświetla `element.Symbol`. Nie sprawdza jego konkretnej klasy.
+
+### Kryteria ukończenia
+
+- [ ] Gra przechowuje jedną listę `List<IMapElement>`.
+- [ ] Wszystkie elementy są dodawane do wspólnej listy.
+- [ ] Jedna pętla wystarcza do znalezienia elementu na polu.
+- [ ] Renderer korzysta wyłącznie z `IMapElement.Symbol`.
+- [ ] Dodanie nowej klasy implementującej interfejs nie wymaga zmiany renderera.
+
+## Zadanie 3 — element sam obsługuje interakcję
+
+<div class="refactor-context">
+<p><strong>Miejsce zmiany:</strong> nowy plik <code>IInteractable.cs</code>, klasy elementów oraz metoda <code>DungeonGame.HandleInteraction</code>.</p>
+<p><strong>Problem:</strong> <code>DungeonGame</code> rozpoznaje konkretne klasy i zna wszystkie szczegóły podnoszenia przedmiotów. Każdy nowy typ wydłuża metodę.</p>
+<p><strong>Cel kroku:</strong> przenieść skutek interakcji do obiektu, którego ona dotyczy, i wywoływać go przez wspólny interfejs.</p>
+<p><strong>Kontrola:</strong> metoda gry nie zawiera osobnych bloków dla <code>Gold</code>, <code>Weapon</code> ani <code>TreasureChest</code>.</p>
+</div>
+
+Utwórz interfejs:
+
+```csharp
+public interface IInteractable
+{
+    string Interact(Player player, Random random);
+}
+```
+
+Zwrócony tekst jest komunikatem wyświetlanym pod mapą. Przykładowa implementacja:
+
+```csharp
+public string Interact(Player player, Random random)
+{
+    player.AddGold(Amount);
+    IsActive = false;
+    return "Podnosisz " + Amount + " sztuk złota.";
+}
+```
+
+Kod gry pracuje ze wspólnym kontraktem:
+
+```csharp
+IInteractable interactable = element as IInteractable;
+
+if (interactable != null)
+{
+    LastMessage = interactable.Interact(Player, random);
+}
+```
+
+### Kryteria ukończenia
+
+- [ ] Istnieje interfejs `IInteractable`.
+- [ ] Złoto, broń, skrzynia i przeciwnik implementują interfejs.
+- [ ] Każdy element sam zmienia swój stan i stan gracza.
+- [ ] `DungeonGame` wywołuje interakcję przez wspólny interfejs.
+- [ ] Kod gry nie rozpoznaje kolejno wszystkich konkretnych klas.
+
+### Sprawdzenie refaktoryzacji
+
+- [ ] Projekt buduje się po każdym zadaniu.
+- [ ] Wszystkie cztery elementy nadal są widoczne na mapie.
+- [ ] Ich symbole nie zmieniły się.
+- [ ] Każdy element reaguje po wejściu gracza na jego pole.
+- [ ] Nie zastosowano dziedziczenia klas ani LINQ.
+
+---
+
+# Część 3. Zadania obowiązkowe do samodzielnego wykonania na laboratorium
+
+## Zadanie 4 — losowa zawartość skrzyni
+
+Zmień `TreasureChest`, aby nie przechowywała gotowej liczby sztuk złota. Konstruktor powinien
+otrzymać minimalną i maksymalną nagrodę, a metoda `Interact` losować zawartość podczas
+otwierania. Dla przedziału 10–30 każda z tych wartości ma być możliwa.
+
+### Kryteria ukończenia
+
+- [ ] Skrzynia korzysta z generatora przekazanego do `Interact`.
+- [ ] Górna granica może zostać wylosowana.
+- [ ] Skrzynię można otworzyć tylko raz.
+- [ ] Po otwarciu skrzynia znika z mapy.
+- [ ] Komunikat podaje rzeczywistą liczbę znalezionych sztuk złota.
+
+## Zadanie 5 — walka przez interfejsy
+
+Utwórz interfejsy `IAttacker` i `IDamageable`. Gracz oraz przeciwnik mają implementować oba
+kontrakty. Atak zwraca losową liczbę obrażeń, a `TakeDamage` zmniejsza zdrowie bez zejścia
+poniżej zera. Walka trwa do pokonania jednej ze stron. Żywy przeciwnik wykonuje kontratak.
+Po zwycięstwie gracz otrzymuje losową ilość złota.
+
+```csharp
+public interface IAttacker
+{
+    int Attack(Random random);
+}
+
+public interface IDamageable
+{
+    int Health { get; }
+    bool IsAlive { get; }
+    void TakeDamage(int damage);
+}
+```
+
+### Kryteria ukończenia
+
+- [ ] `Player` i `Enemy` implementują interfejsy walki.
+- [ ] Obrażenia zawierają losowy składnik.
+- [ ] Przeciwnik kontratakuje tylko wtedy, gdy nadal żyje.
+- [ ] Pokonany przeciwnik przestaje blokować i znika z mapy.
+- [ ] Nagroda w złocie jest losowana po zwycięstwie.
+- [ ] Spadek zdrowia gracza do zera kończy grę porażką.
+
+---
+
+# Część 4. Zadania do ewentualnego dokończenia w domu
+
+## Zadanie 6 — mikstura leczenia
+
+Dodaj klasę `HealthPotion`, która implementuje `IMapElement` i `IInteractable`. Mikstura
+przywraca od 5 do 12 punktów zdrowia. Zdrowie nie może przekroczyć `MaximumHealth`.
+
+### Kryteria ukończenia
+
+- [ ] Mikstura ma własny symbol i jest widoczna na mapie.
+- [ ] Ilość leczenia jest losowa.
+- [ ] Zdrowie nie przekracza maksimum.
+- [ ] Wykorzystana mikstura znika z mapy.
+
+## Zadanie 7 — goblin i szkielet bez dziedziczenia klas
+
+Zastąp ogólnego przeciwnika klasami `Goblin` i `Skeleton`. Obie klasy implementują te same
+interfejsy, ale różnią się symbolem, zdrowiem, obrażeniami i zakresem nagrody. Nie twórz klasy
+bazowej `Enemy`.
+
+### Kryteria ukończenia
+
+- [ ] Istnieją dwa niezależne typy przeciwników.
+- [ ] Nie korzystają z dziedziczenia klas.
+- [ ] Oba są obsługiwane przez te same interfejsy.
+- [ ] Szkielet jest wytrzymalszy lub silniejszy od goblina.
+- [ ] Renderer nie zawiera specjalnego kodu dla żadnego z nich.
+
+## Zadanie 8 — element blokujący ruch
+
+Dodaj `IBlockingElement` z właściwością `IsBlocking`. Żywy przeciwnik blokuje pole. Gracz
+najpierw walczy, a wchodzi na pole dopiero po zwycięstwie. Zebrane przedmioty nie blokują.
+
+### Kryteria ukończenia
+
+- [ ] Gra sprawdza blokowanie przez interfejs.
+- [ ] Żywy przeciwnik nie pozwala przejść bez walki.
+- [ ] Pokonany przeciwnik przestaje blokować.
+- [ ] Kod ruchu nie sprawdza klas `Goblin` ani `Skeleton`.
+
+## Zadanie 9 — klucz i zamknięta skrzynia
+
+Dodaj `Key` oraz `LockedChest`. Klucz zwiększa licznik kluczy gracza. Zamknięta skrzynia
+implementuje `IBlockingElement`. Bez klucza pozostaje aktywna i blokuje ruch. Po użyciu klucz
+znika z ekwipunku, skrzynia przyznaje losową nagrodę i przestaje blokować.
+
+### Kryteria ukończenia
+
+- [ ] Klucz można podnieść tylko raz.
+- [ ] Próba bez klucza wyświetla komunikat i nie otwiera skrzyni.
+- [ ] Otwarcie zużywa dokładnie jeden klucz.
+- [ ] Nagroda jest losowana.
+- [ ] Otwarta skrzynia znika i nie przyznaje nagrody ponownie.
+
+## Zadanie 10 — losowe rozmieszczenie elementów
+
+Przy tworzeniu rozgrywki umieść elementy na losowych wolnych polach. Metoda wyszukująca
+pozycję może zwracać prosty obiekt `Position` z właściwościami `X` i `Y`. Nie używaj `out`.
+
+### Kryteria ukończenia
+
+- [ ] Element nie pojawia się na ścianie.
+- [ ] Element nie pojawia się na pozycji startowej gracza ani na wyjściu.
+- [ ] Dwa aktywne elementy nie zajmują tego samego pola.
+- [ ] Rozmieszczenie zmienia się między uruchomieniami.
+- [ ] Kod korzysta ze zwykłej pętli i jednego generatora `Random`.
+
+---
+
+## Pytania kontrolne
+
+1. Czym interfejs różni się od klasy?
+2. Dlaczego `List<IMapElement>` może przechowywać różne klasy?
+3. Co zyskuje renderer dzięki właściwości `Symbol` w interfejsie?
+4. Dlaczego logika podnoszenia złota należy do `Gold`, a nie do renderera?
+5. Jak działa górna granica w `Random.Next`?
+6. Dlaczego `IDamageable` i `IAttacker` są osobnymi interfejsami?
+7. W jaki sposób `IBlockingElement` pozwala uniknąć sprawdzania konkretnych klas?
+8. Dlaczego zwracamy obiekt `Position`, zamiast korzystać z dwóch parametrów `out`?
+
+## Co oddać
+
+- solucję `DungeonRider` po wykonaniu zadań 1–5,
+- interfejsy `IMapElement`, `IInteractable`, `IAttacker` i `IDamageable`,
+- działające renderowanie wspólnej listy elementów,
+- losową skrzynię i działającą walkę,
+- krótką odpowiedź: „Która zależność zniknęła po wprowadzeniu `IInteractable`?”.
+
+Zadania 6–10 są rozszerzeniem do dokończenia w domu. Wersja końcowa dla prowadzącego
+znajduje się w `examples/11-dungeon-rider-solution`.
+
+## Podsumowanie
+
+Zaczęliśmy od działającego kodu, w którym każdy typ elementu wymagał osobnej listy, pętli i
+warunku. Interfejs `IMapElement` pozwolił wspólnie przechowywać i renderować różne obiekty,
+a `IInteractable` przeniósł zachowanie do właściwych klas. Kolejne małe interfejsy opisały
+walkę oraz blokowanie ruchu bez tworzenia hierarchii dziedziczenia.
