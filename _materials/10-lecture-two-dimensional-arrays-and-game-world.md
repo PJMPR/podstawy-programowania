@@ -3,7 +3,7 @@ layout: material
 title: "Dziedziczenie w C# — this, base i protected"
 kind: lecture
 week: 10
-summary: "Klasy bazowe i pochodne, konstruktory, this, odpowiednik super w C#, protected oraz refaktoryzacja DungeonRider."
+summary: "Klasy bazowe i pochodne, konstruktory, this, base, protected oraz refaktoryzacja DungeonRider."
 published: true
 content_ready: true
 slide_mode: true
@@ -23,14 +23,14 @@ Po wykładzie potrafisz:
 - zapisać relację dziedziczenia za pomocą `:`,
 - odróżnić klasę bazową od pochodnej,
 - użyć `this` do wskazania bieżącego obiektu,
-- użyć `base` — odpowiednika `super` znanego z Javy,
+- użyć `base`, aby odwołać się do klasy bazowej,
 - wywołać konstruktor i metodę klasy bazowej,
 - świadomie użyć `protected`,
 - nadpisać metodę przez `virtual`/`override` lub `abstract`/`override`,
 - rozpoznać, kiedy lepszy jest interfejs albo kompozycja.
 
-> **Ważne:** w języku C# nie ma słowa kluczowego `super`. Jego rolę pełni `base`.
-> Słowo `this` istnieje zarówno w C#, jak i w Javie.
+> **Ważne:** w języku C# do klasy bazowej odwołujemy się za pomocą słowa kluczowego
+> `base`. Słowo `super` nie należy do składni C#.
 
 ---
 
@@ -183,13 +183,15 @@ public Player(string name, int x, int y)
 
 ---
 
-## 4. `base` — odpowiednik `super` w C#
+## 4. `base` — odwołanie do klasy bazowej
 
-| Zamiar | Java | C# |
-|---|---|---|
-| konstruktor klasy bazowej | `super(x)` | `base(x)` |
-| metoda klasy bazowej | `super.Method()` | `base.Method()` |
-| bieżący obiekt | `this` | `this` |
+Słowo `base` pozwala wywołać konstruktor albo dostępną metodę klasy bazowej:
+
+| Zamiar | Składnia w C# |
+|---|---|
+| konstruktor klasy bazowej | `base(x)` |
+| metoda klasy bazowej | `base.Method()` |
+| bieżący obiekt | `this` |
 
 Konstruktor klasy bazowej przygotowuje odziedziczoną część obiektu:
 
@@ -524,11 +526,11 @@ kompozycja. Nie buduj hierarchii wyłącznie dla ponownego użycia kilku linii.
 
 ## 12. Najczęstsze błędy
 
-### `super` zamiast `base`
+### Niepoprawne słowo `super`
 
 ```csharp
-// super(x, y);       // Java — błąd w C#
-// super.Attack();    // Java — błąd w C#
+// super(x, y);       // błąd — C# nie zna takiego słowa kluczowego
+// super.Attack();    // błąd
 
 // C#:
 : base(x, y)
@@ -589,7 +591,7 @@ Pracuj na kopii `examples/12-dungeon-rider-starter`.
 
 1. Co oznacza `class Goblin : Enemy`?
 2. Jaka jest różnica między `this` i `base`?
-3. Jakiego słowa używamy w C# zamiast javowego `super`?
+3. Jakie słowo kluczowe pozwala odwołać się do klasy bazowej?
 4. Kiedy wykonuje się konstruktor klasy bazowej?
 5. Czym `protected` różni się od `private` i `public`?
 6. Po co oznaczamy klasę jako `abstract`?
@@ -604,7 +606,7 @@ Pracuj na kopii `examples/12-dungeon-rider-starter`.
 
 Dziedziczenie zbiera wspólny stan i implementację w klasie bazowej, gdy klasy tworzą
 prawdziwą relację „jest rodzajem”. `this` wskazuje bieżący obiekt, a `base` część
-odziedziczoną; w C# to `base` zastępuje znane z Javy `super`. `protected` tworzy
+odziedziczoną. `protected` tworzy
 kontrolowane punkty rozszerzenia dla potomków.
 
 W DungeonRider interfejsy nadal opisują możliwości obiektów, a klasy bazowe usuwają
