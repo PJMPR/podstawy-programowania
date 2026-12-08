@@ -21,7 +21,7 @@ weeks:
   - number: 9
     title: "Interfejsy w C# — kontrakty i polimorfizm"
   - number: 10
-    title: "Tablice dwuwymiarowe i reprezentacja świata gry"
+    title: "Dziedziczenie, this, base i protected"
   - number: 11
     title: "Losowość i algorytmy mechanik gier"
   - number: 12
