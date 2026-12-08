@@ -2,7 +2,7 @@
 layout: material
 title: "Tablice dwuwymiarowe i reprezentacja świata gry"
 kind: lecture
-week: 9
+week: 10
 summary: "Tablice 2D, współrzędne, pętle zagnieżdżone oraz tworzenie i wyświetlanie planszy."
 published: false
 content_ready: false

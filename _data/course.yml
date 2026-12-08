@@ -19,9 +19,9 @@ weeks:
   - number: 8
     title: "Przestrzenie nazw, projekty i pliki solucji (.sln)"
   - number: 9
-    title: "Tablice dwuwymiarowe i reprezentacja świata gry"
-  - number: 10
     title: "Interfejsy w C# — kontrakty i polimorfizm"
+  - number: 10
+    title: "Tablice dwuwymiarowe i reprezentacja świata gry"
   - number: 11
     title: "Losowość i algorytmy mechanik gier"
   - number: 12
