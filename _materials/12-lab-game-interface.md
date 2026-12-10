@@ -31,11 +31,6 @@ Po laboratorium potrafisz:
 - odróżnić dziedziczenie implementacji od implementowania interfejsu,
 - obsłużyć różne obiekty przez wspólny typ.
 
-<aside class="material-callout callout-note">
-<strong>Ograniczenia</strong>
-<p>Używaj zwykłych klas, interfejsów, list, pętli, metod i instrukcji warunkowych. Bez LINQ, lambd, delegatów, <code>record</code>, generycznych interfejsów i rozbudowanych hierarchii.</p>
-</aside>
-
 ---
 
 # Wprowadzenie — interfejs i klasa bazowa
@@ -464,7 +459,7 @@ Przekaż szkielet do istniejącego `Battle.Fight` bez zmiany tej metody.
 - [ ] Klasa dziedziczy po `GameCharacter`.
 - [ ] Konstruktor używa `base`.
 - [ ] Atak używa `override`.
-- [ ] Pętla walki nie sprawdza klasy przeciwnika.
+- [ ] Istniejąca pętla walki obsługuje nowy typ przeciwnika bez dodatkowych zmian.
 
 ## Zadanie 5 — leczenie przez `IHealable`
 
@@ -496,7 +491,7 @@ Dodaj drugi szlam o innych parametrach bez dodawania nowej pętli.
 - [ ] Lista ma typ `List<GameCharacter>`.
 - [ ] Zawiera różne klasy pochodne.
 - [ ] Jedna pętla obsługuje turniej.
-- [ ] Nie używa `is`, rzutowania ani sprawdzania nazw klas.
+- [ ] Wszystkie obiekty na liście są obsługiwane przez wspólny typ `GameCharacter`.
 
 ---
 
@@ -547,12 +542,13 @@ Zaakuj orka siłą mniejszą, równą i większą od pancerza.
 - [ ] Ork dziedziczy wspólny stan.
 - [ ] Pancerz opisuje osobny interfejs.
 - [ ] `TakeDamage` używa `override`.
-- [ ] `Battle.Fight` nie ma specjalnego przypadku dla orka.
+- [ ] Istniejąca metoda `Battle.Fight` obsługuje również orka.
 
 ## Zadanie 10 — losowa drużyna i wynik
 
 Zbuduj listę trzech losowo wybranych przeciwników: szlamów, szkieletów lub orków. Po turnieju
-wypisz liczbę pokonanych przeciwników i wynik. Użyj pętli oraz `Random.Shared.Next`, bez LINQ.
+wypisz liczbę pokonanych przeciwników i wynik. Do losowania rodzaju przeciwnika wykorzystaj
+`Random.Shared.Next`.
 
 ### Szybki eksperyment
 
