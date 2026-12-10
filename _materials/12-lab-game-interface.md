@@ -10,7 +10,7 @@ content_ready: true
 
 <aside class="material-callout callout-note">
 <strong>Nowy, mały projekt</strong>
-<p>Nie rozwijamy tutaj DungeonRider. Zaczynamy od niezależnego projektu <strong>Arena Bohaterów</strong>, aby skupić się wyłącznie na interfejsach i podstawach dziedziczenia. Kod startowy znajduje się w <code>examples/12-hero-arena-starter</code>, a docelowy w <code>examples/12-hero-arena-solution</code>.</p>
+<p>Nie rozwijamy tutaj DungeonRider. Zaczynamy od niezależnego projektu <strong>Arena Bohaterów</strong>, aby skupić się wyłącznie na interfejsach i podstawach dziedziczenia. Kod startowy znajduje się w <code>examples/12-hero-arena-starter</code>.</p>
 </aside>
 
 ## Cel laboratorium
@@ -103,6 +103,47 @@ jako `virtual`.
 
 Nie zastępujemy interfejsów dziedziczeniem. Oba mechanizmy rozwiązują inne problemy.
 
+> **Maciej:** Skoro tworzymy `GameCharacter`, to czy interfejs `IAttacker` nie jest już
+> niepotrzebny? Możemy przecież dodać `Attack()` bezpośrednio do klasy bazowej.
+>
+> **Jan:** Możemy umieścić tam domyślną implementację, ale interfejs nadal nazywa konkretną
+> możliwość: „ten obiekt potrafi atakować”. Klasa bazowa służy nam przede wszystkim do
+> współdzielenia stanu i kodu postaci. Interfejs mówi kodowi wywołującemu, z jakiej
+> możliwości chce skorzystać.
+>
+> **Maciej:** Czyli dziedziczenie stosujemy zawsze wtedy, gdy dwie klasy mają metodę o tej
+> samej nazwie?
+>
+> **Jan:** Nie. Sama zgodność nazw nie wystarcza. Powinna istnieć sensowna relacja „jest
+> rodzajem”. `Hero` jest rodzajem `GameCharacter`, podobnie `Slime`. Mikstura może mieć
+> metodę `Use`, ale nie jest postacią, dlatego nie powinna po niej dziedziczyć.
+>
+> **Maciej:** A gdybym utworzył `HealthPotion : GameCharacter`, tylko po to, żeby łatwiej
+> przechowywać wszystko na jednej liście?
+>
+> **Jan:** Wtedy mikstura dostałaby nazwę, zdrowie, `IsAlive` i atak, chociaż te elementy nie
+> mają dla niej sensu. Wspólna lista nie jest wystarczającym powodem do dziedziczenia.
+> Przedmioty lepiej opisać osobnym interfejsem, na przykład `IUsable`.
+>
+> **Maciej:** Dlaczego konstruktor `Hero` wywołuje `base(name, health)`? Czy odziedziczone
+> właściwości nie ustawią się automatycznie?
+>
+> **Jan:** Właściwości są dziedziczone, ale konstruktor nie. Klasa bazowa odpowiada za
+> utworzenie swojej części obiektu. `base(name, health)` przekazuje jej dane potrzebne do
+> ustawienia nazwy i zdrowia.
+>
+> **Maciej:** Co się stanie, kiedy wywołam `Attack()` przez zmienną typu `GameCharacter`,
+> ale obiekt będzie szkieletem?
+>
+> **Jan:** Jeżeli metoda bazowa jest `virtual`, a `Skeleton` używa `override`, wykona się
+> wersja szkieleta. Dzięki temu `Battle.Fight` nie musi pytać, z jaką klasą walczy.
+>
+> **Maciej:** Czy każdą metodę klasy bazowej powinniśmy więc oznaczyć jako `virtual`?
+>
+> **Jan:** Nie. Tylko zachowanie, które klasy pochodne rzeczywiście mają zmieniać. Zbyt wiele
+> metod wirtualnych utrudnia przewidzenie działania programu. W tym projekcie zaczynamy od
+> `Attack()`, ponieważ różne postacie naprawdę atakują inaczej.
+
 ### Krótkie sprawdzenie
 
 1. Dlaczego `Hero` może dziedziczyć po `GameCharacter`?
@@ -161,13 +202,67 @@ Po każdym zadaniu uruchom projekt. Refaktoryzacja nie powinna zmienić zasad wa
 <p><strong>Kontrola:</strong> nie ma kopii tych elementów, a program nadal działa.</p>
 </div>
 
-Utwórz `GameCharacter`, który implementuje `IDamageable`. `TakeDamage` ma ignorować wartości
-ujemne i nie pozwalać, aby zdrowie spadło poniżej zera. Następnie zmień nagłówki:
+Utwórz `GameCharacter`, który implementuje `IDamageable`. W tym kroku klasa bazowa nie ma
+jeszcze własnego konstruktora. Istniejące konstruktory klas pochodnych nadal przypisują
+`Name` i `Health`, dlatego po wykonaniu zadania program cały czas się kompiluje.
+
+### Kod do analizy, zmiany lub usunięcia
+
+W plikach `Hero.cs` i `Slime.cs` znajdź powtarzające się elementy:
+
+<p class="refactor-label refactor-before">Kod ze startera — ten sam stan w dwóch klasach</p>
+
+```csharp
+public string Name { get; }
+public int Health { get; private set; }
+public bool IsAlive => Health > 0;
+
+public void TakeDamage(int amount)
+{
+    if (amount < 0)
+        return;
+
+    Health -= amount;
+    if (Health < 0)
+        Health = 0;
+}
+```
+
+Usuń ten fragment z obu klas. Nie usuwaj konstruktorów ani `AttackPower`. Następnie zmień
+nagłówki klas tak, aby dziedziczyły po `GameCharacter`:
 
 ```csharp
 public class Hero : GameCharacter, IAttacker
 public class Slime : GameCharacter, IAttacker
 ```
+
+### Kod do wklejenia
+
+Utwórz plik `GameCharacter.cs`:
+
+<p class="refactor-label refactor-after">Nowa klasa bazowa — wspólny stan i obsługa obrażeń</p>
+
+```csharp
+public class GameCharacter : IDamageable
+{
+    public string Name { get; protected set; } = "";
+    public int Health { get; protected set; }
+    public bool IsAlive => Health > 0;
+
+    public void TakeDamage(int amount)
+    {
+        if (amount < 0)
+            return;
+
+        Health -= amount;
+        if (Health < 0)
+            Health = 0;
+    }
+}
+```
+
+Setter `protected` jest na razie potrzebny istniejącym konstruktorom `Hero` i `Slime`.
+W następnym zadaniu przypisywanie wspólnych danych przeniesiemy do konstruktora bazowego.
 
 ### Szybki eksperyment
 
@@ -187,7 +282,46 @@ Ustaw szlamowi `3` zdrowia, a obrażenia bohatera na `5`. Zdrowie ma wynieść `
 <p><strong>Cel:</strong> przekazać wspólne dane do konstruktora bazowego.</p>
 </div>
 
-Konstruktory przyjmują nazwę, zdrowie i siłę ataku. Użyj listy inicjalizacyjnej:
+Dodaj konstruktor do `GameCharacter`, a następnie przekaż mu wspólne dane z konstruktorów
+klas pochodnych. Po tej zmianie `Name` nie potrzebuje już `protected set`.
+
+### Kod do analizy, zmiany lub usunięcia
+
+W `Hero.cs` i `Slime.cs` konstruktory nadal bezpośrednio przypisują odziedziczone
+właściwości:
+
+<p class="refactor-label refactor-before">Kod po zadaniu 1 — przypisania do przeniesienia</p>
+
+```csharp
+public Hero(string name, int health, int attackPower)
+{
+    Name = name;
+    Health = health;
+    AttackPower = attackPower;
+}
+```
+
+Usuń z konstruktorów klas pochodnych instrukcje `Name = name` oraz `Health = health`.
+Nie usuwaj przypisania `AttackPower`, ponieważ jest to własny stan danej klasy.
+
+### Kod do wklejenia
+
+W `GameCharacter.cs` zmień właściwość `Name` i dodaj konstruktor:
+
+<p class="refactor-label refactor-after">Klasa bazowa przejmuje tworzenie wspólnej części obiektu</p>
+
+```csharp
+public string Name { get; }
+public int Health { get; protected set; }
+
+public GameCharacter(string name, int health)
+{
+    Name = name;
+    Health = health;
+}
+```
+
+Następnie zmień konstruktory klas pochodnych. Dla `Hero`:
 
 ```csharp
 public Hero(string name, int health, int attackPower) : base(name, health)
@@ -196,7 +330,8 @@ public Hero(string name, int health, int attackPower) : base(name, health)
 }
 ```
 
-Nie deklaruj ponownie `Name` ani `Health` w klasach pochodnych.
+Analogicznie popraw `Slime`: dopisz `: base(name, health)` i pozostaw w ciele tylko
+przypisanie `AttackPower`.
 
 ### Szybki eksperyment
 
@@ -215,9 +350,90 @@ Utwórz dwóch bohaterów z różnymi danymi i wypisz ich stan.
 <p><strong>Cel:</strong> połączyć typ klasy bazowej z kontraktami interfejsów.</p>
 </div>
 
-Niech `GameCharacter` implementuje `IAttacker` i udostępnia `public virtual int Attack()`.
-W `Hero` i `Slime` użyj `override`. Zmień `Battle.Fight`, aby oba parametry miały typ
-`GameCharacter`.
+Niech `GameCharacter` implementuje teraz oba kontrakty. Wspólna metoda walki będzie mogła
+odczytać stan postaci z klasy bazowej, a wywołanie `Attack()` wybierze zachowanie właściwe
+dla rzeczywistego obiektu.
+
+### Kod do analizy, zmiany lub usunięcia
+
+W `Hero.cs` i `Slime.cs` metoda ataku nie przesłania jeszcze metody bazowej:
+
+<p class="refactor-label refactor-before">Kod przed zmianą — zwykła metoda klasy</p>
+
+```csharp
+public int Attack()
+{
+    return AttackPower;
+}
+```
+
+W `Battle.cs` metoda nadal wymienia konkretne klasy:
+
+```csharp
+public static void Fight(Hero hero, Slime slime)
+```
+
+Zmień nazwy parametrów na ogólne `first` i `second`. W całej metodzie zastąp odpowiednio
+`hero` przez `first` oraz `slime` przez `second`.
+
+### Kod do wklejenia
+
+Zmień nagłówek `GameCharacter` i dodaj domyślną metodę ataku:
+
+<p class="refactor-label refactor-after">Klasa bazowa realizuje oba kontrakty</p>
+
+```csharp
+public class GameCharacter : IAttacker, IDamageable
+{
+    public string Name { get; }
+    public int Health { get; protected set; }
+    public bool IsAlive => Health > 0;
+
+    public GameCharacter(string name, int health)
+    {
+        Name = name;
+        Health = health;
+    }
+
+    public virtual int Attack()
+    {
+        return 1;
+    }
+
+    public void TakeDamage(int amount)
+    {
+        if (amount < 0)
+            return;
+
+        Health -= amount;
+        if (Health < 0)
+            Health = 0;
+    }
+}
+```
+
+W `Hero` i `Slime` dopisz `override`:
+
+```csharp
+public override int Attack()
+{
+    return AttackPower;
+}
+```
+
+Klasy pochodne nie muszą już osobno deklarować `IAttacker` w nagłówku, ponieważ kontrakt
+realizuje `GameCharacter`. Nagłówki mogą wyglądać tak:
+
+```csharp
+public class Hero : GameCharacter
+public class Slime : GameCharacter
+```
+
+Na końcu zmień sygnaturę metody walki:
+
+```csharp
+public static void Fight(GameCharacter first, GameCharacter second)
+```
 
 ### Szybki eksperyment
 
@@ -369,8 +585,7 @@ Uruchom program trzy razy i porównaj drużyny.
 - jedną pętlę turnieju pracującą na `List<GameCharacter>`,
 - odpowiedź: „Dlaczego potrzebujemy jednocześnie klasy bazowej i interfejsów?”.
 
-Zadania 7–10 są pracą domową. Kompletna wersja znajduje się w
-`examples/12-hero-arena-solution`.
+Zadania 7–10 są pracą domową.
 
 ## Podsumowanie
 
