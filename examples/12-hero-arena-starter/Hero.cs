@@ -1,0 +1,29 @@
+public class Hero : IAttacker, IDamageable
+{
+    public string Name { get; }
+    public int Health { get; private set; }
+    public int AttackPower { get; }
+    public bool IsAlive => Health > 0;
+
+    public Hero(string name, int health, int attackPower)
+    {
+        Name = name;
+        Health = health;
+        AttackPower = attackPower;
+    }
+
+    public int Attack()
+    {
+        return AttackPower;
+    }
+
+    public void TakeDamage(int amount)
+    {
+        if (amount < 0)
+            return;
+
+        Health -= amount;
+        if (Health < 0)
+            Health = 0;
+    }
+}
