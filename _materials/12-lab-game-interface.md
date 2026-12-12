@@ -71,7 +71,7 @@ public class GameCharacter
 `protected set` pozwala zmieniać zdrowie w klasie bazowej i klasach pochodnych, ale nie z
 `Program.cs`.
 
-## `base`, `virtual` i `override`
+## `base`, `virtual`, `override` i `new`
 
 ```csharp
 public class Hero : GameCharacter
@@ -88,6 +88,114 @@ public class Hero : GameCharacter
 `base(name, health)` uruchamia konstruktor klasy bazowej. Konstruktorów nie dziedziczymy.
 Metodę można przesłonić przez `override` tylko wtedy, gdy w klasie bazowej jest oznaczona
 jako `virtual`.
+
+### Metoda bez dodatkowego słowa
+
+Zwykła metoda bez `virtual` ma jedną implementację przygotowaną przez klasę bazową. Klasa
+pochodna ją dziedziczy i może z niej korzystać, ale nie może jej przesłonić przez `override`.
+
+```csharp
+public class GameCharacter
+{
+    public void ShowName()
+    {
+        Console.WriteLine("Postać");
+    }
+}
+
+public class Hero : GameCharacter
+{
+}
+```
+
+`Hero` nie deklaruje `ShowName()`, ale dziedziczy tę metodę. Wywołanie `hero.ShowName()`
+uruchomi kod z `GameCharacter`.
+
+Jeżeli klasa pochodna zadeklaruje metodę o tej samej nazwie i parametrach bez `override` oraz
+bez `new`, kompilator zgłosi ostrzeżenie. Taka metoda ukrywa metodę bazową, ale zapis nie mówi
+tego jasno. Nie stosujemy tego wariantu — wybieramy świadomie `override` albo `new`.
+
+### `virtual` i `override` — zmiana odziedziczonego zachowania
+
+`virtual` zapisujemy przy metodzie w klasie bazowej. Oznacza ono: „klasa pochodna może
+przygotować własną wersję tej metody”. `override` zapisujemy przy metodzie w klasie pochodnej.
+Oznacza ono: „to jest nowa wersja metody wirtualnej odziedziczonej z klasy bazowej”.
+
+```csharp
+public class GameCharacter
+{
+    public virtual int Attack()
+    {
+        return 1;
+    }
+}
+
+public class Hero : GameCharacter
+{
+    public override int Attack()
+    {
+        return 6;
+    }
+}
+```
+
+Przy `virtual` i `override` o wykonanej wersji decyduje rzeczywisty obiekt:
+
+```csharp
+GameCharacter character = new Hero();
+int damage = character.Attack();
+```
+
+Zmienna ma typ `GameCharacter`, ale przechowuje obiekt `Hero`, dlatego wynikiem jest `6`.
+Takie zachowanie nazywamy polimorfizmem. Dzięki niemu kod walki może pracować na typie
+`GameCharacter`, a każda postać może atakować inaczej.
+
+### `new` — świadome ukrycie metody
+
+`new` nie przesłania metody. Informuje jedynie, że metoda klasy pochodnej świadomie ukrywa
+metodę o tej samej nazwie z klasy bazowej. O wykonanej wersji decyduje wtedy typ zmiennej,
+a nie rzeczywisty typ obiektu.
+
+```csharp
+public class GameCharacter
+{
+    public void ShowType()
+    {
+        Console.WriteLine("Postać");
+    }
+}
+
+public class Hero : GameCharacter
+{
+    public new void ShowType()
+    {
+        Console.WriteLine("Bohater");
+    }
+}
+```
+
+```csharp
+Hero hero = new Hero();
+GameCharacter character = hero;
+
+hero.ShowType();
+character.ShowType();
+```
+
+Pierwsze wywołanie wypisze `Bohater`, a drugie `Postać`. `new` stosujemy rzadko, ponieważ
+wynik zależny od typu zmiennej może być zaskakujący. W grze chcemy, aby wykonywał się atak
+rzeczywistej postaci, dlatego używamy `virtual` i `override`, a nie `new`.
+
+| Zapis | Gdzie go umieszczamy | Znaczenie |
+|---|---|---|
+| brak modyfikatora | klasa bazowa | metoda jest dziedziczona, ale nie można jej przesłonić |
+| `virtual` | klasa bazowa | zezwala klasom pochodnym na przygotowanie własnej wersji |
+| `override` | klasa pochodna | przesłania odziedziczoną metodę `virtual` |
+| `new` | klasa pochodna | ukrywa metodę bazową; wybór zależy od typu zmiennej |
+
+Najprostsza reguła dla tego laboratorium: wspólne zachowanie, które nie ma się zmieniać,
+pozostaw bez `virtual`. Zachowanie, które różne postacie realizują inaczej, oznacz jako
+`virtual` w klasie bazowej i `override` w klasach pochodnych.
 
 | Potrzeba | Klasa bazowa | Interfejs |
 |---|---|---|
@@ -146,6 +254,8 @@ Nie zastępujemy interfejsów dziedziczeniem. Oba mechanizmy rozwiązują inne p
 3. Co robi `base(name, health)`?
 4. Czym różnią się `: GameCharacter` i `: IAttacker`?
 5. Po co stosujemy `override`?
+6. Co się stanie z metodą bez `virtual`, jeżeli klasa pochodna nie deklaruje własnej wersji?
+7. Czym ukrycie przez `new` różni się od przesłonięcia przez `override`?
 
 ---
 
