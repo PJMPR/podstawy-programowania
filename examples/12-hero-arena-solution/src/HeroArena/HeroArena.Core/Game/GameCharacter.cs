@@ -6,7 +6,13 @@ public class GameCharacter : IAttacker, IDamageable
 {
     public string Name { get; }
     public int Health { get; protected set; }
-    public bool IsAlive => Health > 0;
+    public bool IsAlive
+    {
+        get
+        {
+            return Health > 0;
+        }
+    }
 
     public GameCharacter(string name, int health)
     {

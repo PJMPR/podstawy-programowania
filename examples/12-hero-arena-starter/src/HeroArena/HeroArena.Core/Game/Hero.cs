@@ -7,7 +7,13 @@ public class Hero : IAttacker, IDamageable
     public string Name { get; }
     public int Health { get; private set; }
     public int AttackPower { get; }
-    public bool IsAlive => Health > 0;
+    public bool IsAlive
+    {
+        get
+        {
+            return Health > 0;
+        }
+    }
 
     public Hero(string name, int health, int attackPower)
     {

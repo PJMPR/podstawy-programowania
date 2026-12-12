@@ -276,7 +276,13 @@ W plikach `Hero.cs` i `Slime.cs` znajdź powtarzające się elementy:
 ```csharp
 public string Name { get; }
 public int Health { get; private set; }
-public bool IsAlive => Health > 0;
+public bool IsAlive
+{
+    get
+    {
+        return Health > 0;
+    }
+}
 
 public void TakeDamage(int amount)
 {
@@ -313,7 +319,13 @@ public class GameCharacter : IDamageable
 {
     public string Name { get; protected set; } = "";
     public int Health { get; protected set; }
-    public bool IsAlive => Health > 0;
+    public bool IsAlive
+    {
+        get
+        {
+            return Health > 0;
+        }
+    }
 
     public void TakeDamage(int amount)
     {
@@ -457,7 +469,13 @@ public class GameCharacter : IAttacker, IDamageable
 {
     public string Name { get; }
     public int Health { get; protected set; }
-    public bool IsAlive => Health > 0;
+    public bool IsAlive
+    {
+        get
+        {
+            return Health > 0;
+        }
+    }
 
     public GameCharacter(string name, int health)
     {
