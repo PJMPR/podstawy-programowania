@@ -9,8 +9,8 @@ content_ready: true
 ---
 
 <aside class="material-callout callout-note">
-<strong>Nowy, mały projekt</strong>
-<p>Nie rozwijamy tutaj DungeonRider. Zaczynamy od niezależnego projektu <strong>Arena Bohaterów</strong>, aby skupić się wyłącznie na interfejsach i podstawach dziedziczenia. Kod startowy znajduje się w <code>examples/12-hero-arena-starter</code>.</p>
+<strong>Nowy projekt</strong>
+<p>Nie rozwijamy tutaj DungeonRider. Zaczynamy od niezależnego projektu <strong>Arena Bohaterów</strong>.</p>
 </aside>
 
 ## Cel laboratorium
