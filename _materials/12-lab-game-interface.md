@@ -186,12 +186,20 @@ Pierwsze wywołanie wypisze `Bohater`, a drugie `Postać`. `new` stosujemy rzadk
 wynik zależny od typu zmiennej może być zaskakujący. W grze chcemy, aby wykonywał się atak
 rzeczywistej postaci, dlatego używamy `virtual` i `override`, a nie `new`.
 
-| Zapis | Gdzie go umieszczamy | Znaczenie |
+| Przypadek | Klasa bazowa | Klasa pochodna | Co decyduje o wybranej metodzie? | Wywołanie przez zmienną typu bazowego |
+|---|---|---|---|---|
+| zwykłe dziedziczenie | metoda bez `virtual` | brak własnej metody | istnieje tylko odziedziczona wersja | wykona metodę klasy bazowej |
+| przesłanianie | metoda z `virtual` | metoda z `override` | rzeczywisty typ obiektu | wykona metodę rzeczywistego obiektu |
+| świadome ukrywanie | metoda z `virtual` lub bez niego | metoda z `new` | typ zmiennej | wykona metodę klasy bazowej |
+| niejawne ukrywanie | metoda z `virtual` lub bez niego | ta sama metoda bez `override` i `new` | typ zmiennej | wykona metodę klasy bazowej, ale kompilator zgłosi ostrzeżenie |
+
+Przykładowo, jeżeli zmienna typu `GameCharacter` przechowuje obiekt `Hero`, to `override`
+uruchomi metodę bohatera, natomiast `new` uruchomi metodę `GameCharacter`:
+
+| Kod w `Hero` | `Hero hero = new Hero(); hero.ShowType();` | `GameCharacter character = hero; character.ShowType();` |
 |---|---|---|
-| brak modyfikatora | klasa bazowa | metoda jest dziedziczona, ale nie można jej przesłonić |
-| `virtual` | klasa bazowa | zezwala klasom pochodnym na przygotowanie własnej wersji |
-| `override` | klasa pochodna | przesłania odziedziczoną metodę `virtual` |
-| `new` | klasa pochodna | ukrywa metodę bazową; wybór zależy od typu zmiennej |
+| `override` | wersja z `Hero` | wersja z `Hero` |
+| `new` | wersja z `Hero` | wersja z `GameCharacter` |
 
 Najprostsza reguła dla tego laboratorium: wspólne zachowanie, które nie ma się zmieniać,
 pozostaw bez `virtual`. Zachowanie, które różne postacie realizują inaczej, oznacz jako
