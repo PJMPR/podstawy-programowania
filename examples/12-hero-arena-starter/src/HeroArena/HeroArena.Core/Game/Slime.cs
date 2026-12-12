@@ -1,3 +1,7 @@
+using HeroArena.Core.Game.Interfaces;
+
+namespace HeroArena.Core.Game;
+
 public class Slime : IAttacker, IDamageable
 {
     public string Name { get; }

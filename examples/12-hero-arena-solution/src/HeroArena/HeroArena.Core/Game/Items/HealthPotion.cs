@@ -1,3 +1,7 @@
+using HeroArena.Core.Game.Interfaces;
+
+namespace HeroArena.Core.Game.Items;
+
 public class HealthPotion : IUsable
 {
     public int HealingPower { get; }

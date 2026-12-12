@@ -1,3 +1,5 @@
+namespace HeroArena.Core.Game;
+
 public static class Battle
 {
     public static void Fight(GameCharacter first, GameCharacter second)

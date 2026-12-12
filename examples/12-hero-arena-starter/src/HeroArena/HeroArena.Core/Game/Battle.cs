@@ -1,3 +1,7 @@
+using HeroArena.Core.Game.Interfaces;
+
+namespace HeroArena.Core.Game;
+
 public static class Battle
 {
     public static void Fight(Hero hero, Slime slime)

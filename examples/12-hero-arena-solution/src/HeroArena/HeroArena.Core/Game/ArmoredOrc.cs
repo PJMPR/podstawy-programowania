@@ -1,3 +1,7 @@
+using HeroArena.Core.Game.Interfaces;
+
+namespace HeroArena.Core.Game;
+
 public class ArmoredOrc : GameCharacter, IArmored
 {
     public int AttackPower { get; }

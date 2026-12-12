@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="HeroArena.App/HeroArena.App.csproj" />
+  <Project Path="HeroArena.Core/HeroArena.Core.csproj" />
+</Solution>

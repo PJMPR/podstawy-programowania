@@ -1,3 +1,5 @@
+namespace HeroArena.Core.Game;
+
 public class Skeleton : GameCharacter
 {
     public int AttackPower { get; }

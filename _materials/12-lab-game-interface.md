@@ -154,25 +154,91 @@ Nie zastępujemy interfejsów dziedziczeniem. Oba mechanizmy rozwiązują inne p
 ## Starter
 
 ```powershell
-dotnet build .\examples\12-hero-arena-starter\HeroArena.csproj
-dotnet run --project .\examples\12-hero-arena-starter\HeroArena.csproj
+dotnet build .\examples\12-hero-arena-starter\src\HeroArena\HeroArena.slnx
+dotnet run --project .\examples\12-hero-arena-starter\src\HeroArena\HeroArena.App\HeroArena.App.csproj
 ```
 
 Starter zawiera jedną walkę bohatera ze szlamem. Klasy `Hero` i `Slime` są niezależne, ale
 powtarzają `Name`, `Health`, `IsAlive` i `TakeDamage`. Kod działa — zmieniamy jego budowę,
 a nie zasady gry.
 
+### Diagram klas projektu startowego
+
+Na diagramie linia przerywana z pustym trójkątem oznacza implementowanie interfejsu.
+Powtórzone właściwości i metody są widoczne jednocześnie w `Hero` i `Slime`.
+
+```mermaid
+classDiagram
+    direction LR
+
+    class IAttacker {
+        <<interface>>
+        +Attack() int
+    }
+
+    class IDamageable {
+        <<interface>>
+        +TakeDamage(int amount) void
+    }
+
+    class Hero {
+        +Name string
+        +Health int
+        +AttackPower int
+        +IsAlive bool
+        +Attack() int
+        +TakeDamage(int amount) void
+    }
+
+    class Slime {
+        +Name string
+        +Health int
+        +AttackPower int
+        +IsAlive bool
+        +Attack() int
+        +TakeDamage(int amount) void
+    }
+
+    Hero ..|> IAttacker : implementuje
+    Hero ..|> IDamageable : implementuje
+    Slime ..|> IAttacker : implementuje
+    Slime ..|> IDamageable : implementuje
+```
+
 ```text
-12-hero-arena-starter/
-├── Program.cs
-├── Battle.cs
-├── IAttacker.cs
-├── IDamageable.cs
-├── Hero.cs
-└── Slime.cs
+12-hero-arena-starter/src/HeroArena/
+├── HeroArena.slnx
+├── HeroArena.App/
+│   ├── HeroArena.App.csproj
+│   └── Program.cs
+└── HeroArena.Core/
+    ├── HeroArena.Core.csproj
+    └── Game/
+        ├── Battle.cs
+        ├── Hero.cs
+        ├── Slime.cs
+        └── Interfaces/
+            ├── IAttacker.cs
+            └── IDamageable.cs
 ```
 
 Czytaj pliki w kolejności: `Program.cs`, `Battle.cs`, interfejsy, `Hero`, `Slime`.
+
+### Projekty, foldery i przestrzenie nazw
+
+Solucja rozdziela uruchamianie programu od logiki gry:
+
+| Projekt lub folder | Przestrzeń nazw | Zawartość |
+|---|---|---|
+| `HeroArena.App` | `HeroArena.App` | `Program.cs`, czyli punkt wejścia aplikacji |
+| `HeroArena.Core/Game` | `HeroArena.Core.Game` | postacie i przebieg walki |
+| `HeroArena.Core/Game/Interfaces` | `HeroArena.Core.Game.Interfaces` | interfejsy opisujące możliwości obiektów |
+| `HeroArena.Core/Game/Items` | `HeroArena.Core.Game.Items` | przedmioty, na przykład mikstura |
+
+W kolejnych zadaniach twórz pliki w podanych folderach i dodawaj odpowiadające im przestrzenie
+nazw. Projekt `HeroArena.App` ma referencję do `HeroArena.Core`, dlatego może korzystać z klas
+gry przez dyrektywy `using`. Projekt `HeroArena.Core` nie powinien odwoływać się do
+`HeroArena.App`.
 
 ### Analiza przed zmianami
 
@@ -191,7 +257,7 @@ Po każdym zadaniu uruchom projekt. Refaktoryzacja nie powinna zmienić zasad wa
 ## Zadanie 1 — wspólna klasa `GameCharacter`
 
 <div class="refactor-context">
-<p><strong>Miejsce zmiany:</strong> nowy <code>GameCharacter.cs</code>, klasy <code>Hero</code> i <code>Slime</code>.</p>
+<p><strong>Miejsce zmiany:</strong> nowy <code>HeroArena.Core/Game/GameCharacter.cs</code> oraz pliki <code>HeroArena.Core/Game/Hero.cs</code> i <code>Slime.cs</code>.</p>
 <p><strong>Problem:</strong> obie klasy przechowują i zmieniają ten sam podstawowy stan.</p>
 <p><strong>Cel:</strong> przenieść <code>Name</code>, <code>Health</code>, <code>IsAlive</code> i <code>TakeDamage</code> do klasy bazowej.</p>
 <p><strong>Kontrola:</strong> nie ma kopii tych elementów, a program nadal działa.</p>
@@ -233,11 +299,16 @@ public class Slime : GameCharacter, IAttacker
 
 ### Kod do wklejenia
 
-Utwórz plik `GameCharacter.cs`:
+Utwórz plik `HeroArena.Core/Game/GameCharacter.cs`. Klasa korzysta z interfejsu znajdującego
+się w sąsiedniej przestrzeni nazw, dlatego dodaj odpowiedni `using`:
 
 <p class="refactor-label refactor-after">Nowa klasa bazowa — wspólny stan i obsługa obrażeń</p>
 
 ```csharp
+using HeroArena.Core.Game.Interfaces;
+
+namespace HeroArena.Core.Game;
+
 public class GameCharacter : IDamageable
 {
     public string Name { get; protected set; } = "";
@@ -378,6 +449,10 @@ Zmień nagłówek `GameCharacter` i dodaj domyślną metodę ataku:
 <p class="refactor-label refactor-after">Klasa bazowa realizuje oba kontrakty</p>
 
 ```csharp
+using HeroArena.Core.Game.Interfaces;
+
+namespace HeroArena.Core.Game;
+
 public class GameCharacter : IAttacker, IDamageable
 {
     public string Name { get; }
@@ -441,14 +516,71 @@ Zamień kolejność argumentów `Battle.Fight`. Pierwszy powinien zaatakować sz
 - [ ] Klasy pochodne używają `override`.
 - [ ] `Battle.Fight` nie wymienia `Hero` ani `Slime`.
 
+### Diagram klas po wspólnej refaktoryzacji
+
+Linia ciągła z pustym trójkątem oznacza dziedziczenie. `Hero` i `Slime` dziedziczą wspólny
+stan oraz zachowanie z `GameCharacter`. Klasa bazowa realizuje dwa kontrakty, dlatego klasy
+pochodne także mogą być używane jako `IAttacker` i `IDamageable`.
+
+```mermaid
+classDiagram
+    direction LR
+
+    class IAttacker {
+        <<interface>>
+        +Attack() int
+    }
+
+    class IDamageable {
+        <<interface>>
+        +TakeDamage(int amount) void
+    }
+
+    class GameCharacter {
+        +Name string
+        +Health int
+        +IsAlive bool
+        +GameCharacter(string name, int health)
+        +Attack() int
+        +TakeDamage(int amount) void
+    }
+
+    class Hero {
+        +AttackPower int
+        +Hero(string name, int health, int attackPower)
+        +Attack() int
+    }
+
+    class Slime {
+        +AttackPower int
+        +Slime(string name, int health, int attackPower)
+        +Attack() int
+    }
+
+    class Battle {
+        <<static>>
+        +Fight(GameCharacter first, GameCharacter second) void
+    }
+
+    GameCharacter ..|> IAttacker : implementuje
+    GameCharacter ..|> IDamageable : implementuje
+    Hero --|> GameCharacter : dziedziczy
+    Slime --|> GameCharacter : dziedziczy
+    Battle ..> GameCharacter : prowadzi walkę
+```
+
+Porównaj oba diagramy. Po refaktoryzacji elementy wspólne występują tylko raz, natomiast
+klasy pochodne zachowują własną siłę i sposób wykonania ataku.
+
 ---
 
 # Część 3. Zadania 4–6 — samodzielnie na zajęciach
 
 ## Zadanie 4 — nowy przeciwnik `Skeleton`
 
-Dodaj `Skeleton` dziedziczący po `GameCharacter`. Konstruktor używa `base`, a `Attack()` jest
-przesłonięty. Jeżeli bohater pokonał szlam, walczy ze szkieletem.
+W `HeroArena.Core/Game` dodaj plik `Skeleton.cs` w przestrzeni nazw `HeroArena.Core.Game`.
+Utwórz klasę `Skeleton` dziedziczącą po `GameCharacter`. Konstruktor używa `base`, a
+`Attack()` jest przesłonięty. Jeżeli bohater pokonał szlam, walczy ze szkieletem.
 
 ### Szybki eksperyment
 
@@ -463,9 +595,13 @@ Przekaż szkielet do istniejącego `Battle.Fight` bez zmiany tej metody.
 
 ## Zadanie 5 — leczenie przez `IHealable`
 
-Utwórz `IHealable` z `Heal(int amount)`. Tylko `Hero` implementuje ten interfejs. Dodaj
-`MaximumHealth`; leczenie nie może przekroczyć maksimum. Pomiędzy walkami ulecz bohatera o
-`5` przez zmienną typu `IHealable`.
+W `HeroArena.Core/Game/Interfaces` utwórz `IHealable.cs` w przestrzeni nazw
+`HeroArena.Core.Game.Interfaces`. Interfejs zawiera `Heal(int amount)`. Tylko `Hero`
+implementuje ten interfejs. Dodaj `MaximumHealth`; leczenie nie może przekroczyć maksimum.
+Pomiędzy walkami ulecz bohatera o `5` przez zmienną typu `IHealable`.
+
+`Hero.cs` ma już dyrektywę `using HeroArena.Core.Game.Interfaces;`. W `Program.cs` dodaj ją,
+aby aplikacja mogła zadeklarować zmienną typu `IHealable`.
 
 ### Szybki eksperyment
 
@@ -481,6 +617,9 @@ Ulecz bohatera o `100` i o `-5`. Pierwsza próba kończy się na maksimum, druga
 
 Utwórz `List<GameCharacter>` ze szlamem i szkieletem. Jedna pętla `foreach` wywołuje walki,
 leczy bohatera po wygranej i przerywa turniej po jego porażce.
+
+Listę i pętlę umieść w `HeroArena.App/Program.cs`. Typy postaci są dostępne dzięki istniejącej
+dyrektywie `using HeroArena.Core.Game;`.
 
 ### Szybki eksperyment
 
@@ -499,8 +638,15 @@ Dodaj drugi szlam o innych parametrach bez dodawania nowej pętli.
 
 ## Zadanie 7 — mikstura i `IUsable`
 
-Utwórz `IUsable` z `string Use(Hero hero)` oraz jednorazową `HealthPotion`. Mikstura nie
-dziedziczy po `GameCharacter`, bo nie jest postacią.
+W `HeroArena.Core/Game/Interfaces` utwórz `IUsable.cs` w przestrzeni nazw
+`HeroArena.Core.Game.Interfaces`. Interfejs zawiera `string Use(Hero hero)`, dlatego plik
+wymaga również `using HeroArena.Core.Game;`.
+
+W `HeroArena.Core/Game/Items` utwórz jednorazową `HealthPotion` w przestrzeni nazw
+`HeroArena.Core.Game.Items`. Dodaj `using HeroArena.Core.Game;` oraz
+`using HeroArena.Core.Game.Interfaces;`. Mikstura nie dziedziczy po `GameCharacter`, bo nie
+jest postacią. W `Program.cs` dodaj `using HeroArena.Core.Game.Items;` i — jeżeli nie został
+dodany wcześniej — `using HeroArena.Core.Game.Interfaces;`.
 
 ### Szybki eksperyment
 
@@ -517,6 +663,8 @@ Użyj tego samego obiektu dwa razy. Drugie użycie nie może ponownie uleczyć.
 Co trzeci atak bohatera zadaje podwójne obrażenia. Reguła ma znaleźć się w przesłoniętej
 metodzie `Attack()`, bez zmian w `Battle.Fight`.
 
+Zmianę wykonaj w `HeroArena.Core/Game/Hero.cs`; nie przenoś tej reguły do projektu aplikacji.
+
 ### Szybki eksperyment
 
 Wykonaj sześć ataków. Dokładnie trzeci i szósty wynik powinny być podwojone.
@@ -529,9 +677,11 @@ Wykonaj sześć ataków. Dokładnie trzeci i szósty wynik powinny być podwojon
 
 ## Zadanie 9 — opancerzony ork i `IArmored`
 
-Utwórz `IArmored` z `Armor` i klasę `ArmoredOrc : GameCharacter, IArmored`. Oznacz bazowe
-`TakeDamage` jako `virtual` i przesłoń je. Pancerz zmniejsza dodatnie obrażenia, ale cios zadaje
-co najmniej `1`.
+W `HeroArena.Core/Game/Interfaces` utwórz `IArmored.cs` z właściwością `Armor` w przestrzeni
+nazw `HeroArena.Core.Game.Interfaces`. W `HeroArena.Core/Game` utwórz klasę
+`ArmoredOrc : GameCharacter, IArmored` w przestrzeni nazw `HeroArena.Core.Game`; plik klasy
+wymaga `using HeroArena.Core.Game.Interfaces;`. Oznacz bazowe `TakeDamage` jako `virtual` i
+przesłoń je. Pancerz zmniejsza dodatnie obrażenia, ale cios zadaje co najmniej `1`.
 
 ### Szybki eksperyment
 
@@ -549,6 +699,9 @@ Zaakuj orka siłą mniejszą, równą i większą od pancerza.
 Zbuduj listę trzech losowo wybranych przeciwników: szlamów, szkieletów lub orków. Po turnieju
 wypisz liczbę pokonanych przeciwników i wynik. Do losowania rodzaju przeciwnika wykorzystaj
 `Random.Shared.Next`.
+
+Losowanie drużyny i prezentację wyniku umieść w `HeroArena.App/Program.cs`. Klasy konkretnych
+przeciwników pozostają w projekcie `HeroArena.Core`.
 
 ### Szybki eksperyment
 
@@ -575,10 +728,11 @@ Uruchom program trzy razy i porównaj drużyny.
 
 ## Co oddać
 
-- projekt po zadaniach 1–6,
+- solucję `HeroArena.slnx` z projektami `HeroArena.App` i `HeroArena.Core` po zadaniach 1–6,
 - `GameCharacter`, `Hero`, `Slime` i `Skeleton`,
 - `IAttacker`, `IDamageable` i `IHealable`,
 - jedną pętlę turnieju pracującą na `List<GameCharacter>`,
+- kod umieszczony w przestrzeniach nazw zgodnych z folderami projektu,
 - odpowiedź: „Dlaczego potrzebujemy jednocześnie klasy bazowej i interfejsów?”.
 
 Zadania 7–10 są pracą domową.

@@ -1,3 +1,5 @@
+namespace HeroArena.Core.Game;
+
 public class Slime : GameCharacter
 {
     public int AttackPower { get; }
