@@ -1,4 +1,4 @@
-namespace GenericInventorySolution;
+namespace GenericInventory.Core.Game;
 
 public class GameItem
 {

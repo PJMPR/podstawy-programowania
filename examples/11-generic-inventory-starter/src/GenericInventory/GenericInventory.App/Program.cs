@@ -1,4 +1,6 @@
-namespace GenericInventoryStarter;
+using GenericInventory.Core.Game;
+
+namespace GenericInventory.App;
 
 public class Program
 {

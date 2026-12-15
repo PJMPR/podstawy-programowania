@@ -1,8 +1,8 @@
-namespace GenericInventorySolution;
+namespace GenericInventory.Core.Game;
 
-public class Inventory<T> where T : GameItem
+public class WeaponInventory
 {
-    private List<T> items;
+    private List<Weapon> items;
 
     public int Capacity { get; }
     public int Count
@@ -10,13 +10,13 @@ public class Inventory<T> where T : GameItem
         get { return items.Count; }
     }
 
-    public Inventory(int capacity)
+    public WeaponInventory(int capacity)
     {
         Capacity = capacity;
-        items = new List<T>();
+        items = new List<Weapon>();
     }
 
-    public bool Add(T item)
+    public bool Add(Weapon item)
     {
         if (items.Count >= Capacity)
         {
@@ -27,7 +27,7 @@ public class Inventory<T> where T : GameItem
         return true;
     }
 
-    public T Get(int index)
+    public Weapon Get(int index)
     {
         return items[index];
     }

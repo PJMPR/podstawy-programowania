@@ -1,8 +1,8 @@
-namespace GenericInventoryStarter;
+namespace GenericInventory.Core.Game;
 
-public class PotionInventory
+public class Inventory<T> where T : GameItem
 {
-    private List<Potion> items;
+    private List<T> items;
 
     public int Capacity { get; }
     public int Count
@@ -10,13 +10,13 @@ public class PotionInventory
         get { return items.Count; }
     }
 
-    public PotionInventory(int capacity)
+    public Inventory(int capacity)
     {
         Capacity = capacity;
-        items = new List<Potion>();
+        items = new List<T>();
     }
 
-    public bool Add(Potion item)
+    public bool Add(T item)
     {
         if (items.Count >= Capacity)
         {
@@ -27,7 +27,7 @@ public class PotionInventory
         return true;
     }
 
-    public Potion Get(int index)
+    public T Get(int index)
     {
         return items[index];
     }

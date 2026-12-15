@@ -477,32 +477,233 @@ ekwipunku jeden parametr wystarcza; nie dodajemy kolejnych bez konkretnej potrze
 
 ---
 
-## 10. Klasa generyczna a metoda generyczna
+## 10. Metody generyczne
 
-W klasie generycznej wybrany typ dotyczy całego obiektu:
-
-```csharp
-Inventory<Weapon> weapons = new Inventory<Weapon>(3);
-```
-
-W metodzie generycznej parametr typu dotyczy pojedynczego wywołania:
+Nie zawsze cały obiekt musi działać dla wielu typów. Czasem tylko jedna operacja ma być
+uniwersalna. Wtedy parametr typu deklarujemy przy metodzie:
 
 ```csharp
 public static void ShowValue<T>(T value)
 {
     Console.WriteLine(value);
 }
-
-ShowValue<int>(10);
-ShowValue<string>("Klucz do lochu");
 ```
 
-W tym wykładzie głównym narzędziem jest klasa generyczna. Metoda pokazuje tylko, że
-parametr typu może należeć do mniejszego fragmentu programu.
+`<T>` znajduje się po nazwie metody, a przed nawiasami z parametrami:
+
+```text
+ShowValue<T>(T value)
+         │   └── parametr metody typu T
+         └────── parametr typu metody
+```
+
+Jedna metoda może zostać wywołana z różnymi typami:
+
+```csharp
+ShowValue<int>(10);
+ShowValue<string>("Klucz do lochu");
+ShowValue<Weapon>(new Weapon("Miecz", 8));
+```
+
+W każdym wywołaniu `T` może oznaczać coś innego. Metoda nie przechowuje wybranego typu
+między wywołaniami.
+
+### Parametr i wynik typu `T`
+
+Metoda generyczna może nie tylko przyjmować, ale także zwracać `T`:
+
+```csharp
+public static T ChooseFirst<T>(T first, T second)
+{
+    return first;
+}
+```
+
+```csharp
+Weapon sword = new Weapon("Miecz", 8);
+Weapon axe = new Weapon("Topór", 11);
+
+Weapon selected = ChooseFirst<Weapon>(sword, axe);
+```
+
+Oba argumenty muszą pasować do tego samego `T`, a wynik zachowuje ich typ. Nie jest
+potrzebne rzutowanie z `object` na `Weapon`.
 
 ---
 
-## 11. Najczęstsze błędy
+## 11. Wnioskowanie argumentu typu
+
+C# często potrafi ustalić argument typu na podstawie przekazanych wartości:
+
+```csharp
+ShowValue(10);                    // T to int
+ShowValue("Klucz do lochu");     // T to string
+ShowValue(new Weapon("Miecz", 8)); // T to Weapon
+```
+
+Nazywamy to **wnioskowaniem typu**. Poniższe dwa wywołania oznaczają to samo:
+
+```csharp
+Weapon selected1 = ChooseFirst<Weapon>(sword, axe);
+Weapon selected2 = ChooseFirst(sword, axe);
+```
+
+Jawny zapis `<Weapon>` bywa pomocny w objaśnieniu kodu, ale zwykle można go pominąć,
+jeżeli kompilator jednoznacznie rozpoznaje typ.
+
+Kompilator nie zgaduje typu wyłącznie na podstawie oczekiwanego wyniku. Musi otrzymać
+informację w argumentach metody albo w jawnym zapisie:
+
+```csharp
+public static T CreateDefault<T>()
+{
+    return default(T);
+}
+
+// Brak argumentu, z którego można wywnioskować T:
+int number = CreateDefault<int>();
+```
+
+`default(T)` oznacza wartość domyślną danego typu, na przykład `0` dla `int`. W kodzie
+gry częściej tworzymy obiekty przez ich konstruktor, dlatego ten przykład służy jedynie
+do pokazania granicy wnioskowania.
+
+---
+
+## 12. Ograniczenia metod generycznych
+
+Tak jak klasa generyczna, metoda bez ograniczenia nie zna szczegółów `T`. Poniższy kod
+nie skompiluje się, ponieważ nie każdy możliwy typ ma właściwość `Name`:
+
+```csharp
+public static void ShowItem<T>(T item)
+{
+    // Console.WriteLine(item.Name);
+}
+```
+
+Możemy wymagać, aby `T` był przedmiotem gry:
+
+```csharp
+public static void ShowItem<T>(T item) where T : GameItem
+{
+    Console.WriteLine($"Przedmiot: {item.Name}");
+}
+```
+
+Teraz metoda obsłuży broń i miksturę:
+
+```csharp
+ShowItem(new Weapon("Miecz", 8));
+ShowItem(new Potion("Mikstura", 10));
+
+// Błąd kompilacji: string nie jest GameItem.
+// ShowItem("zwykły tekst");
+```
+
+Ograniczenie zapisujemy po liście parametrów metody. Daje ono dwie korzyści:
+
+1. blokuje argumenty niespełniające wymagania,
+2. pozwala wewnątrz metody korzystać z elementów `GameItem`.
+
+### Metoda z dwoma parametrami typu
+
+Metoda może łączyć dwa niezależne typy. W grze możemy wyświetlić informację, który gracz
+znalazł jaki przedmiot:
+
+```csharp
+public static void ShowLoot<TPlayer, TItem>(TPlayer player, TItem item)
+    where TPlayer : Player
+    where TItem : GameItem
+{
+    Console.WriteLine($"{player.Name} zdobywa: {item.Name}");
+}
+```
+
+Każdy parametr typu ma osobne ograniczenie. Nazwy `TPlayer` i `TItem` wyjaśniają ich
+role lepiej niż `T1` i `T2`.
+
+---
+
+## 13. Metoda generyczna w zwykłej klasie
+
+Klasa zawierająca metodę generyczną sama nie musi być generyczna:
+
+```csharp
+public static class GameUtilities
+{
+    public static void ShowItem<T>(T item) where T : GameItem
+    {
+        Console.WriteLine($"Przedmiot: {item.Name}");
+    }
+
+    public static T ChooseFirst<T>(T first, T second)
+    {
+        return first;
+    }
+}
+```
+
+Wybrany typ dotyczy tylko konkretnego wywołania:
+
+```csharp
+GameUtilities.ShowItem(sword);          // T to Weapon
+GameUtilities.ShowItem(healthPotion);   // T to Potion
+```
+
+Nie tworzymy obiektu `GameUtilities`, ponieważ metody są statyczne i nie potrzebują
+własnego stanu.
+
+### Metoda generyczna w klasie generycznej
+
+Oba mechanizmy można połączyć. Wtedy parametr klasy i parametr metody powinny mieć różne
+nazwy:
+
+```csharp
+public class Inventory<T> where T : GameItem
+{
+    public void CompareWith<TOther>(TOther otherItem)
+        where TOther : GameItem
+    {
+        Console.WriteLine($"Porównanie z: {otherItem.Name}");
+    }
+}
+```
+
+Tutaj `T` opisuje typ przechowywany przez cały ekwipunek, a `TOther` istnieje tylko w
+jednym wywołaniu `CompareWith`. Taki kod stosujemy dopiero wtedy, gdy rzeczywiście
+potrzebujemy dwóch niezależnych typów.
+
+---
+
+## 14. Klasa generyczna czy metoda generyczna?
+
+| Pytanie | Klasa generyczna | Metoda generyczna |
+|---|---|---|
+| Gdzie deklarujemy `<T>`? | przy nazwie klasy | przy nazwie metody |
+| Jak długo obowiązuje wybrany typ? | dla całego obiektu | dla jednego wywołania |
+| Czy obiekt przechowuje dane typu `T`? | często tak | nie jest to wymagane |
+| Przykład w grze | `Inventory<Weapon>` | `ShowItem(weapon)` |
+
+Wybieramy klasę generyczną, gdy typ jest częścią stanu lub odpowiedzialności obiektu:
+
+```csharp
+Inventory<Weapon> weapons = new Inventory<Weapon>(3);
+```
+
+Wybieramy metodę generyczną, gdy jedna operacja działa tak samo dla różnych typów:
+
+```csharp
+GameUtilities.ShowItem(weapon);
+GameUtilities.ShowItem(potion);
+```
+
+Nie trzeba zmieniać całej klasy w generyczną tylko dlatego, że jedna z jej metod ma
+obsłużyć kilka typów.
+
+---
+
+## 15. Najczęstsze błędy
 
 ### Pominięcie argumentu typu
 
@@ -539,9 +740,34 @@ jest przydatna, gdy ten sam algorytm lub struktura naprawdę działa dla kilku t
 `Inventory<T>` ma jedną odpowiedzialność: przechowuje określony rodzaj przedmiotów.
 Nie powinna równocześnie prowadzić walki, zapisywać gry i sterować mapą.
 
+### Umieszczenie `<T>` w złym miejscu
+
+```csharp
+// Niepoprawnie:
+// public static <T> void ShowItem(T item)
+
+// Poprawnie:
+public static void ShowItem<T>(T item)
+```
+
+### Brak informacji potrzebnej do wnioskowania
+
+Jeżeli metoda nie ma argumentu typu `T`, trzeba jawnie podać argument typu, na przykład
+`CreateDefault<int>()`.
+
+### Założenie, że każdy `T` ma potrzebną właściwość
+
+Metoda może użyć `item.Name` dopiero wtedy, gdy ograniczenie, na przykład
+`where T : GameItem`, gwarantuje obecność tej właściwości.
+
+### Niepotrzebne jawne argumenty typu
+
+`ShowItem<Weapon>(sword)` jest poprawne, ale `ShowItem(sword)` jest krótsze i równie
+jednoznaczne, gdy kompilator potrafi wywnioskować typ.
+
 ---
 
-## 12. Praca z kodem
+## 16. Praca z kodem
 
 Kod startowy znajduje się w
 [`examples/11-generic-inventory-starter`](https://github.com/pjatk-prg/podstawy-programowania/tree/main/examples/11-generic-inventory-starter).
@@ -552,8 +778,10 @@ Jest działającą grą z dwiema powtarzającymi się klasami ekwipunku.
 3. Przenieś do niej konstruktor, `Add`, `Get` i `ShowItems`.
 4. Zastąp dwa stare typy przez `Inventory<Weapon>` i `Inventory<Potion>`.
 5. Dodaj ograniczenie `where T : GameItem`, aby `ShowItems` mogło używać `Name`.
-6. Usuń klasy, które nie są już potrzebne.
-7. Uruchom program i sprawdź zachowanie pełnego ekwipunku.
+6. Dodaj klasę `GameUtilities` z metodą generyczną `ShowItem<T>`.
+7. Wywołaj `ShowItem` dla broni i mikstury bez jawnego podawania argumentu typu.
+8. Usuń klasy, które nie są już potrzebne.
+9. Uruchom program i sprawdź zachowanie pełnego ekwipunku.
 
 Kod docelowy znajduje się w
 [`examples/11-generic-inventory-solution`](https://github.com/pjatk-prg/podstawy-programowania/tree/main/examples/11-generic-inventory-solution).
@@ -569,6 +797,10 @@ Kod docelowy znajduje się w
 - `T` może być typem pola, właściwości, parametru i wyniku metody.
 - `where T : GameItem` ogranicza dozwolone typy i udostępnia elementy klasy bazowej.
 - `List<T>` jest przykładem klasy generycznej z biblioteki .NET.
+- Metoda generyczna deklaruje własny parametr typu, na przykład `ShowItem<T>(T item)`.
+- Kompilator często wnioskuje argument typu na podstawie argumentów metody.
+- Ograniczenia `where` działają także dla metod generycznych.
+- Klasa generyczna wiąże typ z całym obiektem, a metoda generyczna z jednym wywołaniem.
 - Generyczność stosujemy wtedy, gdy ta sama struktura lub operacja ma sens dla wielu typów.
 
 ## Ściąga
@@ -592,6 +824,13 @@ public class Inventory<T> where T : GameItem
 Inventory<Weapon> weapons = new Inventory<Weapon>();
 weapons.Add(new Weapon("Miecz", 8));
 Weapon weapon = weapons.Get(0);
+
+public static void ShowItem<T>(T item) where T : GameItem
+{
+    Console.WriteLine(item.Name);
+}
+
+ShowItem(weapon); // kompilator wnioskuje T jako Weapon
 ```
 
 ## Pytania kontrolne
@@ -604,3 +843,8 @@ Weapon weapon = weapons.Get(0);
 6. Co daje ograniczenie `where T : GameItem`?
 7. Dlaczego `List<Enemy>` jest przykładem użycia klasy generycznej?
 8. Kiedy dwie podobne klasy warto zastąpić jedną klasą generyczną?
+9. Gdzie zapisujemy `<T>` w deklaracji metody generycznej?
+10. Na czym polega wnioskowanie argumentu typu?
+11. Kiedy trzeba jawnie podać argument typu metody?
+12. Czym metoda generyczna różni się od klasy generycznej?
+13. Co umożliwia `where T : GameItem` w metodzie `ShowItem<T>`?

@@ -1,4 +1,4 @@
-namespace GenericInventoryStarter;
+namespace GenericInventory.Core.Game;
 
 public class Potion : GameItem
 {

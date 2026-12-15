@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="GenericInventory.App/GenericInventory.App.csproj" />
+  <Project Path="GenericInventory.Core/GenericInventory.Core.csproj" />
+</Solution>

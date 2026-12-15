@@ -1,4 +1,6 @@
-namespace GenericInventorySolution;
+using GenericInventory.Core.Game;
+
+namespace GenericInventory.App;
 
 public class Program
 {
@@ -26,6 +28,15 @@ public class Program
 
         Console.WriteLine($"\nWybrana broń zadaje {selectedWeapon.Damage} obrażeń.");
         Console.WriteLine($"Wybrana mikstura leczy {selectedPotion.Healing} HP.");
+
+        Console.WriteLine("\nMetoda generyczna:");
+        GameUtilities.ShowItem(selectedWeapon);
+        GameUtilities.ShowItem(selectedPotion);
+
+        Weapon firstChoice = GameUtilities.ChooseFirst(
+            selectedWeapon,
+            new Weapon("Łuk zwiadowcy", 7));
+        Console.WriteLine($"Pierwszy wybór: {firstChoice.Name}");
 
         bool added = weapons.Add(new Weapon("Sztylet", 4));
         if (!added)
