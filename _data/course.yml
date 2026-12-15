@@ -23,7 +23,7 @@ weeks:
   - number: 10
     title: "Dziedziczenie, this, base i protected"
   - number: 11
-    title: "Losowość i algorytmy mechanik gier"
+    title: "Klasy generyczne w C#"
   - number: 12
     title: "Zarządzanie stanem gry i przepływem rozgrywki"
   - number: 13
