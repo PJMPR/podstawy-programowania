@@ -1,4 +1,6 @@
+using GenericInventory.Core.Conversion;
 using GenericInventory.Core.Game;
+using GenericInventory.Core.Storage;
 
 namespace GenericInventory.App;
 
@@ -42,6 +44,25 @@ public class Program
         if (!added)
         {
             Console.WriteLine("Nie można dodać sztyletu: ekwipunek broni jest pełny.");
+        }
+
+        Console.WriteLine("\n=== Przykład 1: generyczny magazyn ===");
+
+        IStorage<string> source = new MemoryStorage<string>("Wiadomość do skopiowania");
+        IStorage<string> destination = new MemoryStorage<string>("Pusty magazyn");
+
+        StorageUtilities.Copy(source, destination);
+        Console.WriteLine(destination.Load());
+
+        Console.WriteLine("\n=== Przykład 2: generyczna konwersja ===");
+
+        string[] words = { "miecz", "mikstura", "tarcza" };
+        IConverter<string, int> converter = new TextLengthConverter();
+        List<int> lengths = ConversionUtilities.ConvertAll(words, converter);
+
+        for (int i = 0; i < words.Length; i++)
+        {
+            Console.WriteLine($"{words[i]} -> {lengths[i]} znaków");
         }
     }
 }
