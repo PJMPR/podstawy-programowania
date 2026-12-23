@@ -27,8 +27,7 @@ operację dodawania. Czasem chcemy, aby metoda wykonywała stały schemat, ale k
 z reguły wybranej przez kod wywołujący.
 
 Przykład: mamy listę przedmiotów i chcemy wyświetlić tylko te, które spełniają warunek.
-Warunek może być różny: przedmioty drogie, mikstury, broń albo przedmioty ważące mniej
-niż określoną wartość.
+Porównamy dwa warunki: przedmioty drogie oraz tanie.
 
 ```csharp
 public class Item
@@ -49,24 +48,27 @@ public class Item
 Najprostszy kod może mieć osobne metody dla każdej reguły:
 
 ```csharp
-public static void ShowExpensiveItems(List<Item> items)
+public static class ItemPrinter
 {
-    for (int i = 0; i < items.Count; i++)
+    public static void ShowExpensiveItems(List<Item> items)
     {
-        if (items[i].Price >= 100)
+        for (int i = 0; i < items.Count; i++)
         {
-            Console.WriteLine(items[i].Name);
+            if (items[i].Price >= 100)
+            {
+                Console.WriteLine(items[i].Name);
+            }
         }
     }
-}
 
-public static void ShowCheapItems(List<Item> items)
-{
-    for (int i = 0; i < items.Count; i++)
+    public static void ShowCheapItems(List<Item> items)
     {
-        if (items[i].Price < 100)
+        for (int i = 0; i < items.Count; i++)
         {
-            Console.WriteLine(items[i].Name);
+            if (items[i].Price < 100)
+            {
+                Console.WriteLine(items[i].Name);
+            }
         }
     }
 }
@@ -82,7 +84,11 @@ algorytm wyświetlania, a warunek przekazać jako parametr.
 Delegat opisuje, jakie parametry ma metoda i jaki typ zwraca. To podobne do kontraktu
 interfejsu, ale dotyczy pojedynczej operacji.
 
+Delegat możemy zadeklarować w tej samej przestrzeni nazw co `Item` oraz `ItemPrinter`:
+
 ```csharp
+namespace ItemFilters.App.Game;
+
 public delegate bool ItemFilter(Item item);
 ```
 
@@ -95,6 +101,7 @@ Ten delegat oznacza:
 Możemy napisać zwykłe, nazwane metody pasujące do delegata:
 
 ```csharp
+// Metody dodawane w klasie ItemPrinter
 public static bool IsExpensive(Item item)
 {
     return item.Price >= 100;
@@ -106,7 +113,8 @@ public static bool IsCheap(Item item)
 }
 ```
 
-Następnie metoda otrzymuje delegat:
+Następnie w `ItemPrinter` zastępujemy dwie powtórzone metody jedną metodą otrzymującą
+delegat:
 
 ```csharp
 public static void ShowItems(List<Item> items, ItemFilter filter)
@@ -124,8 +132,8 @@ public static void ShowItems(List<Item> items, ItemFilter filter)
 Wywołanie wygląda tak:
 
 ```csharp
-ShowItems(items, IsExpensive);
-ShowItems(items, IsCheap);
+ItemPrinter.ShowItems(items, ItemPrinter.IsExpensive);
+ItemPrinter.ShowItems(items, ItemPrinter.IsCheap);
 ```
 
 `ShowItems` nie zna szczegółu, czym jest „drogi” albo „tani” przedmiot. Umie przejść
@@ -134,7 +142,7 @@ po liście i wywołać otrzymaną regułę. Reguła została przekazana jako arg
 ### Co dzieje się podczas wywołania?
 
 ```text
-ShowItems(items, IsExpensive)
+ItemPrinter.ShowItems(items, ItemPrinter.IsExpensive)
         |
         +-- przechodzi po elementach
         +-- dla każdego wywołuje filter(item)
@@ -170,8 +178,8 @@ public static bool IsExpensive(Item item)
 Możemy przekazać ją bezpośrednio do tej samej metody:
 
 ```csharp
-ShowItems(items, item => item.Price >= 100);
-ShowItems(items, item => item.Price < 100);
+ItemPrinter.ShowItems(items, item => item.Price >= 100);
+ItemPrinter.ShowItems(items, item => item.Price < 100);
 ```
 
 Nie zmienił się algorytm `ShowItems`. Zmieniliśmy tylko sposób zapisania i przekazania
@@ -182,14 +190,14 @@ reguły.
 Jeżeli kompilator zna oczekiwany typ delegata, zwykle sam rozpoznaje typ parametru:
 
 ```csharp
-ShowItems(items, item => item.Price >= 100);
+ItemPrinter.ShowItems(items, item => item.Price >= 100);
 ```
 
 W tym miejscu `item` jest typu `Item`, ponieważ drugi parametr `ShowItems` ma typ
 `ItemFilter`. Można zapisać typ jawnie, choć zwykle nie ma takiej potrzeby:
 
 ```csharp
-ShowItems(items, (Item item) => item.Price >= 100);
+ItemPrinter.ShowItems(items, (Item item) => item.Price >= 100);
 ```
 
 Oba zapisy oznaczają to samo. Wnioskowanie typu skraca kod, ale nie usuwa typów z
@@ -345,7 +353,7 @@ public delegate bool CanEnterRoom(Player player, Room room);
 
 ## 6. Przekazywanie reguły do własnej metody
 
-Zbudujmy metodę, która oblicza wartość według dowolnej reguły:
+Dodajmy do `ItemPrinter` metodę, która oblicza wartość według dowolnej reguły:
 
 ```csharp
 public static int CountItems(List<Item> items, Predicate<Item> condition)
@@ -364,22 +372,17 @@ public static int CountItems(List<Item> items, Predicate<Item> condition)
 }
 ```
 
-Bez lambdy musielibyśmy tworzyć osobne metody:
+Bez lambdy korzystamy z nazwanej metody `IsExpensive` z klasy `ItemPrinter`:
 
 ```csharp
-public static bool IsExpensive(Item item)
-{
-    return item.Price >= 100;
-}
-
-int expensiveCount = CountItems(items, IsExpensive);
+int expensiveCount = ItemPrinter.CountItems(items, ItemPrinter.IsExpensive);
 ```
 
 Z lambdą reguła znajduje się przy wywołaniu:
 
 ```csharp
-int expensiveCount = CountItems(items, item => item.Price >= 100);
-int shortNameCount = CountItems(items, item => item.Name.Length < 6);
+int expensiveCount = ItemPrinter.CountItems(items, item => item.Price >= 100);
+int shortNameCount = ItemPrinter.CountItems(items, item => item.Name.Length < 6);
 ```
 
 Korzyść nie polega wyłącznie na mniejszej liczbie wierszy. Metoda `CountItems` ma jedną
@@ -391,15 +394,19 @@ warunkiem bez modyfikowania jej kodu.
 ## 7. Lambdy i listy: gotowe operacje
 
 Klasa `List<T>` przyjmuje delegaty w kilku metodach. Wersja bez lambdy może wyglądać
-tak:
+tak. Metodę dodajemy do `ItemPrinter`:
 
 ```csharp
 public static bool IsExpensive(Item item)
 {
     return item.Price >= 100;
 }
+```
 
-Item firstExpensive = items.Find(IsExpensive);
+Następnie przekazujemy jej nazwę do `Find`:
+
+```csharp
+Item firstExpensive = items.Find(ItemPrinter.IsExpensive);
 ```
 
 Ta sama operacja z lambdą:
@@ -416,12 +423,15 @@ Item firstExpensive = items.Find(item => item.Price >= 100);
 Bez lambdy:
 
 ```csharp
+// Metoda w ItemPrinter
 public static bool IsAffordable(Item item)
 {
     return item.Price <= 50;
 }
+```
 
-List<Item> affordableItems = items.FindAll(IsAffordable);
+```csharp
+List<Item> affordableItems = items.FindAll(ItemPrinter.IsAffordable);
 ```
 
 Z lambdą:
@@ -435,12 +445,15 @@ List<Item> affordableItems = items.FindAll(item => item.Price <= 50);
 Bez lambdy:
 
 ```csharp
+// Metoda w ItemPrinter
 public static void PrintItem(Item item)
 {
     Console.WriteLine($"{item.Name}: {item.Price} zł");
 }
+```
 
-items.ForEach(PrintItem);
+```csharp
+items.ForEach(ItemPrinter.PrintItem);
 ```
 
 Z lambdą:

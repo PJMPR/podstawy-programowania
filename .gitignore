@@ -1,35 +1,78 @@
-# Jekyll
+# ============================================================
+# C# / .NET
+# ============================================================
+
+# Wyniki kompilacji. Powstają ponownie po wykonaniu dotnet build.
+**/bin/
+**/obj/
+
+# Lokalne ustawienia użytkownika Visual Studio.
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Wyniki testów i raporty pokrycia kodu.
+TestResults/
+**/TestResults/
+*.trx
+*.coverage
+*.coveragexml
+coverage/
+coverage-*.xml
+
+# Lokalne paczki i pliki tworzone podczas publikowania aplikacji.
+packages/
+*.nupkg
+*.snupkg
+artifacts/
+publish/
+
+# ============================================================
+# Edytory i IDE
+# ============================================================
+
+# JetBrains Rider / ReSharper
+.idea/
+_ReSharper*/
+*.DotSettings.user
+
+# Visual Studio Code — ustawienia lokalne użytkownika.
+.vscode/
+
+# Pliki tymczasowe edytorów.
+*.swp
+*.swo
+*~
+
+# ============================================================
+# Portal kursu — Jekyll / Ruby
+# ============================================================
+
 _site/
 .sass-cache/
 .jekyll-cache/
 .jekyll-metadata
+.bundle/
+.ruby-version
+Gemfile.lock
 *.gem
-
-# Ruby
 *.rbc
-*.config
 *.so
 *.egg-info/
-dist
-build
-.bundle
-.ruby-version
+dist/
+build/
 
-# .NET build artifacts
-**/bin/
-**/obj/
+# ============================================================
+# System operacyjny i pliki tymczasowe
+# ============================================================
 
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-.DS_Store
-
-# Ruby Gems
-Gemfile.lock
-
-# OS
 .DS_Store
 Thumbs.db
+Desktop.ini
+*.tmp
+*.temp
+
+# Lokalne katalogi robocze używane podczas przygotowania materiałów.
+tmp/
