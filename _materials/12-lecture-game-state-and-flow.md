@@ -9,37 +9,6 @@ content_ready: true
 slide_mode: true
 ---
 
-## Cel wykładu
-
-Po wykładzie student powinien rozumieć, że lambda nie jest „krótszą metodą”, lecz
-sposobem zapisania zachowania, które można przekazać do innej metody. Dzięki temu
-algorytm może pozostać stały, a szczegółowa reguła — na przykład sposób filtrowania
-przedmiotów — może być podana z zewnątrz.
-
-Najważniejsze pytanie brzmi nie „jak zapisać lambdę?”, ale:
-
-> Który fragment zachowania powinien być parametrem metody?
-
-## Zagadnienia do rozwinięcia
-
-- metoda jako opis czynności,
-- delegat jako zmienna przechowująca odwołanie do metody,
-- wyrażenie lambda jako zapis funkcji bez osobnej nazwy,
-- składnia parametrów i operator `=>`,
-- zgodność typów zamiast „magii” lambd,
-- `Action`, `Func<TResult>` i `Predicate<T>`,
-- przekazywanie reguł do metod,
-- `List<T>.Find`, `FindAll`, `Sort` i `ForEach`,
-- właściwości automatyczne i właściwości obliczane,
-- delegat przechowywany we właściwości,
-- zmienne przechwytywane przez lambdę i czytelność kodu.
-
-> Wykład używa lambd przede wszystkim do pokazania przekazywania zachowania. Właściwości
-> `get` i `set` służą do kontroli danych, a delegat przechowywany we właściwości pozwala
-> skonfigurować regułę lub akcję.
-
----
-
 ## 1. Dane można przekazać. Czy można przekazać regułę?
 
 Metoda może otrzymać dane jako parametry:
