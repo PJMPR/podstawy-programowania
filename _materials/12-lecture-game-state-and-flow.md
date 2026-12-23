@@ -20,18 +20,6 @@ Najważniejsze pytanie brzmi nie „jak zapisać lambdę?”, ale:
 
 > Który fragment zachowania powinien być parametrem metody?
 
-## Zakres wykładu — 90 minut
-
-| Część | Czas |
-|---|---:|
-| Problem: zmienne dane i zmienne zachowanie | 10 min |
-| Delegat jako typ opisujący metodę | 15 min |
-| Pierwsza lambda krok po kroku | 15 min |
-| `Action`, `Func` i `Predicate` | 15 min |
-| Kolekcje: filtrowanie, sortowanie i wyszukiwanie | 20 min |
-| Lambdy w programie gry i najczęstsze pułapki | 10 min |
-| Podsumowanie | 5 min |
-
 ## Zagadnienia do rozwinięcia
 
 - metoda jako opis czynności,
@@ -42,11 +30,13 @@ Najważniejsze pytanie brzmi nie „jak zapisać lambdę?”, ale:
 - `Action`, `Func<TResult>` i `Predicate<T>`,
 - przekazywanie reguł do metod,
 - `List<T>.Find`, `FindAll`, `Sort` i `ForEach`,
-- lambdy w LINQ jako kolejny krok,
+- właściwości automatyczne i właściwości obliczane,
+- delegat przechowywany we właściwości,
 - zmienne przechwytywane przez lambdę i czytelność kodu.
 
-> Wykład używa lambd przede wszystkim do pokazania przekazywania zachowania. LINQ
-> pojawia się jako praktyczne zastosowanie, ale nie jest celem samym w sobie.
+> Wykład używa lambd przede wszystkim do pokazania przekazywania zachowania. Właściwości
+> `get` i `set` służą do kontroli danych, a delegat przechowywany we właściwości pozwala
+> skonfigurować regułę lub akcję.
 
 ---
 
@@ -520,78 +510,337 @@ items.Sort((first, second) => second.Price.CompareTo(first.Price));
 
 ---
 
-## 8. LINQ: ten sam pomysł w większej liczbie operacji
+## 8. Lambdy a właściwości `get` i `set`
 
-Po dodaniu `using System.Linq;` możemy używać metod LINQ. One również przyjmują
-delegaty, najczęściej zapisane jako lambdy.
-
-### Filtrowanie bez LINQ
+Właściwość opisuje dostęp do danych obiektu. Najczęściej ma akcesor `get`, który odczytuje
+wartość, oraz `set`, który ją zmienia:
 
 ```csharp
-List<Item> expensiveItems = new List<Item>();
-
-for (int i = 0; i < items.Count; i++)
+public class Player
 {
-    if (items[i].Price >= 100)
+    private int health;
+
+    public int Health
     {
-        expensiveItems.Add(items[i]);
+        get
+        {
+            return health;
+        }
+        set
+        {
+            health = value;
+        }
     }
 }
 ```
 
-### Filtrowanie z LINQ i lambdą
+`get` i `set` nie są lambdami. Są specjalnymi częściami składni właściwości. Lambda może
+jednak zostać użyta jako wartość przechowywana przez właściwość, na przykład jako reguła
+walidacji albo akcja wykonywana po użyciu przedmiotu.
+
+### Właściwość bez walidacji
+
+Zwykły zapis z polem i metodami wymaga większej ilości kodu:
 
 ```csharp
-List<Item> expensiveItems = items
-    .Where(item => item.Price >= 100)
-    .ToList();
-```
+private string name;
 
-`Where` opisuje, które elementy zostawić, a `ToList` tworzy z wyniku nową listę.
-
-### Wybieranie konkretnych wartości
-
-Bez LINQ:
-
-```csharp
-List<string> names = new List<string>();
-
-for (int i = 0; i < items.Count; i++)
+public string GetName()
 {
-    names.Add(items[i].Name);
+    return name;
+}
+
+public void SetName(string value)
+{
+    name = value;
 }
 ```
 
-Z LINQ:
+Właściwość skupia odczyt i zapis pod jedną nazwą:
 
 ```csharp
-List<string> names = items
-    .Select(item => item.Name)
-    .ToList();
+public string Name
+{
+    get { return name; }
+    set { name = value; }
+}
 ```
 
-`Select` zamienia każdy element na inną wartość. Lambda opisuje sposób tej zamiany.
-
-### Łączenie operacji
+Można używać krótszego zapisu automatycznej właściwości:
 
 ```csharp
-List<string> namesOfExpensiveItems = items
-    .Where(item => item.Price >= 100)
-    .OrderBy(item => item.Name)
-    .Select(item => item.Name)
-    .ToList();
+public string Name { get; set; }
 ```
 
-Czytamy ten kod jako opis procesu:
+### Skrócony zapis `get` i `set`
 
-1. wybierz drogie przedmioty,
-2. uporządkuj je po nazwie,
-3. pobierz same nazwy,
-4. utwórz listę wynikową.
+Jeżeli akcesor zawiera tylko jedną instrukcję, można zapisać go wyrażeniowo za pomocą
+`=>`. Jest to skrót zapisu właściwości, ale nie jest to lambda.
 
-Nie oznacza to, że każdą pętlę należy zastąpić LINQ. Przy prostym kodzie pętla może
-być bardziej zrozumiała. Lambda i LINQ są pomocą wtedy, gdy opis operacji staje się
-czytelniejszy niż ręczne zarządzanie indeksami i listą wynikową.
+Pełny zapis właściwości:
+
+```csharp
+private string name;
+
+public string Name
+{
+    get
+    {
+        return name;
+    }
+    set
+    {
+        name = value;
+    }
+}
+```
+
+Skrócony zapis tych samych akcesorów:
+
+```csharp
+private string name;
+
+public string Name
+{
+    get => name;
+    set => name = value;
+}
+```
+
+Można również skrócić samą właściwość tylko do odczytu:
+
+```csharp
+public string Description => $"{Name} ({Price} zł)";
+```
+
+To jest skrót tego kodu:
+
+```csharp
+public string Description
+{
+    get
+    {
+        return $"{Name} ({Price} zł)";
+    }
+}
+```
+
+Nie przekazujemy tutaj funkcji do innej metody. Przy każdym odczycie `Description`
+wykonywany jest zapisany kod i zwracany jest tekst.
+
+### Skrót właściwości a prawdziwa lambda
+
+Te dwa zapisy wyglądają podobnie, ale mają różne znaczenie:
+
+```csharp
+// Skrócona właściwość: odczyt obliczonej wartości
+public int TotalPrice => Price + Tax;
+
+// Lambda: funkcja przechowywana we właściwości
+public Func<int, bool> CanBuy { get; set; }
+CanBuy = gold => gold >= Price;
+```
+
+W pierwszym przykładzie `TotalPrice` zwraca konkretną liczbę. W drugim `CanBuy` zwraca
+funkcję, którą można później wywołać:
+
+```csharp
+bool result = CanBuy(120);
+```
+
+### Skrócony zapis konstruktora
+
+Podobny zapis `=>` można zastosować w konstruktorze, jeżeli konstruktor wykonuje tylko
+jedną instrukcję:
+
+Pełny zapis:
+
+```csharp
+public Player(string name)
+{
+    Name = name;
+}
+```
+
+Skrócony zapis:
+
+```csharp
+public Player(string name) => Name = name;
+```
+
+To również nie jest lambda. Jest to **konstruktor wyrażeniowy** — `=>` oznacza, że po
+utworzeniu obiektu zostanie wykonana jedna instrukcja przypisania.
+
+Jeżeli konstruktor musi wykonać kilka czynności, zwykły zapis jest czytelniejszy:
+
+```csharp
+public Player(string name, int health)
+{
+    Name = name;
+
+    if (health < 0)
+    {
+        Health = 0;
+    }
+    else
+    {
+        Health = health;
+    }
+}
+```
+
+Lambda może natomiast zostać przypisana wewnątrz konstruktora do właściwości będącej
+delegatem:
+
+```csharp
+public class Spell
+{
+    public string Name { get; }
+    public Func<int, int> CalculateDamage { get; }
+
+    public Spell(string name, int baseDamage)
+    {
+        Name = name;
+        CalculateDamage = intelligence => baseDamage + intelligence * 2;
+    }
+}
+```
+
+W tym przykładzie `CalculateDamage` jest właściwością przechowującą lambdę, a lambda
+przechwytuje parametr konstruktora `baseDamage`. Każdy obiekt `Spell` może więc mieć
+własną regułę obliczania obrażeń.
+
+```csharp
+Spell fireball = new Spell("Kula ognia", 10);
+int damage = fireball.CalculateDamage(4); // 18
+```
+
+Najważniejsze rozróżnienie:
+
+- `public Player(string name) => Name = name;` — skrócony konstruktor,
+- `CalculateDamage = intelligence => ...;` — lambda przypisana do właściwości,
+- `CalculateDamage(4)` — wykonanie funkcji przechowywanej we właściwości.
+
+### Właściwość przechowująca regułę jako lambdę
+
+Jeżeli właściwość ma przechowywać zachowanie, jej typem może być `Func` albo `Action`:
+
+```csharp
+public class ShopItem
+{
+    public string Name { get; }
+    public int Price { get; }
+
+    public Func<int, bool> CanBuy { get; set; }
+
+    public ShopItem(string name, int price)
+    {
+        Name = name;
+        Price = price;
+        CanBuy = gold => gold >= Price;
+    }
+}
+```
+
+`CanBuy` jest właściwością, ale jej wartością nie jest `true` albo `false`. Wartością
+jest funkcja, która otrzymuje liczbę sztuk złota i zwraca `bool`.
+
+```csharp
+ShopItem sword = new ShopItem("Miecz", 100);
+
+bool canBuy = sword.CanBuy(120);
+Console.WriteLine(canBuy); // True
+```
+
+W tym przykładzie lambda została przypisana w konstruktorze do właściwości `CanBuy`.
+Później można ją zastąpić inną regułą:
+
+```csharp
+sword.CanBuy = gold => gold >= sword.Price && gold <= 500;
+```
+
+Algorytm sklepu może korzystać z właściwości bez wiedzy, jaka reguła znajduje się w środku:
+
+```csharp
+public static void TryBuy(ShopItem item, int gold)
+{
+    if (item.CanBuy(gold))
+    {
+        Console.WriteLine($"Możesz kupić: {item.Name}");
+    }
+    else
+    {
+        Console.WriteLine("Za mało złota albo zakup jest niedozwolony.");
+    }
+}
+```
+
+### Właściwość z walidacją w `set`
+
+Lambda nie jest potrzebna do każdego `set`. Gdy reguła jest ważną częścią modelu,
+czytelny setter może zawierać zwykłe instrukcje:
+
+```csharp
+private int health;
+
+public int Health
+{
+    get { return health; }
+    set
+    {
+        if (value < 0)
+        {
+            health = 0;
+        }
+        else if (value > 100)
+        {
+            health = 100;
+        }
+        else
+        {
+            health = value;
+        }
+    }
+}
+```
+
+Jeżeli walidacja ma być konfigurowalna, można przekazać ją jako lambdę do właściwości:
+
+```csharp
+public class Setting<T>
+{
+    private T value;
+
+    public Func<T, bool> IsValid { get; set; }
+
+    public T Value
+    {
+        get { return value; }
+        set
+        {
+            if (!IsValid(value))
+            {
+                throw new ArgumentException("Niepoprawna wartość.");
+            }
+
+            this.value = value;
+        }
+    }
+}
+```
+
+Użycie:
+
+```csharp
+Setting<int> level = new Setting<int>();
+level.IsValid = number => number >= 1 && number <= 10;
+level.Value = 3;  // poprawnie
+// level.Value = 20; // wyjątek, bo lambda zwróci false
+```
+
+Tutaj `Value` ma stały mechanizm odczytu i zapisu, a `IsValid` dostarcza zmienną regułę.
+To jest najważniejsze połączenie właściwości z lambdą: właściwość przechowuje lub
+wykorzystuje delegat, a lambda dostarcza konkretną funkcję.
 
 ---
 
@@ -653,35 +902,66 @@ RunAction("Atak", () => DealDamage(damage));
 
 ---
 
-## 10. Zmienne przechwytywane przez lambdę
+## 10. Przechwytywanie danych przez lambdę we właściwości
 
-Lambda może korzystać ze zmiennej znajdującej się poza jej parametrami:
-
-```csharp
-int maximumPrice = 100;
-
-List<Item> affordableItems = items
-    .Where(item => item.Price <= maximumPrice)
-    .ToList();
-```
-
-Lambda „widzi” `maximumPrice`, mimo że nie otrzymuje go jako parametru. Nazywamy to
-**przechwyceniem zmiennej**.
-
-Jest to wygodne, gdy reguła zależy od danych bieżącej sytuacji gry:
+Lambda może korzystać ze zmiennej znajdującej się poza jej parametrami. Dotyczy to także
+wartości obiektu, gdy lambda jest zapisana w konstruktorze albo metodzie klasy.
 
 ```csharp
-int playerGold = 75;
+public class Weapon
+{
+    public int BaseDamage { get; }
+    public int BonusDamage { get; set; }
 
-List<Item> buyableItems = items
-    .Where(item => item.Price <= playerGold)
-    .ToList();
+    public Func<int, int> CalculateDamage { get; }
+
+    public Weapon(int baseDamage)
+    {
+        BaseDamage = baseDamage;
+        CalculateDamage = strength => BaseDamage + BonusDamage + strength;
+    }
+}
 ```
 
-Trzeba jednak pamiętać, że lambda przechwytuje zmienną, a nie tylko jej chwilową kopię.
-Jeżeli zmienna zmieni się przed wykonaniem lambdy, wynik może być inny niż oczekiwany.
-Dlatego warto unikać skomplikowanych lambd zależnych od wielu zmiennych i dla większej
-logiki utworzyć zwykłą, nazwaną metodę.
+Właściwość `CalculateDamage` przechowuje lambdę. Lambda korzysta z `BaseDamage` i
+`BonusDamage` należących do konkretnego obiektu:
+
+```csharp
+Weapon sword = new Weapon(8);
+sword.BonusDamage = 2;
+
+int damage = sword.CalculateDamage(3); // 13
+```
+
+Warto zauważyć, że lambda nie zapisała wyniku `8 + 2 + 3` podczas tworzenia obiektu.
+Przechowuje regułę, a wynik oblicza dopiero przy wywołaniu `CalculateDamage`.
+
+Możemy również utworzyć właściwość ustawianą z zewnątrz:
+
+```csharp
+public Func<int, bool> CanUse { get; set; }
+
+CanUse = level => level >= 5;
+```
+
+Jeżeli reguła zależy od zmiennej lokalnej, lambda ją przechwytuje:
+
+```csharp
+int requiredLevel = 5;
+weapon.CanUse = level => level >= requiredLevel;
+```
+
+Lambda „widzi” `requiredLevel`, mimo że nie otrzymuje go jako parametru. Nazywamy to
+**przechwyceniem zmiennej**. Gdy `requiredLevel` zmieni się przed wywołaniem lambdy,
+zmieni się również wynik:
+
+```csharp
+requiredLevel = 10;
+bool canUse = weapon.CanUse(7); // False
+```
+
+To jest wygodne dla konfigurowalnych reguł, ale wymaga ostrożności. Jeżeli zachowanie
+zależy od wielu zmiennych albo ma kilka etapów, lepiej utworzyć zwykłą, nazwaną metodę.
 
 ---
 
@@ -716,7 +996,8 @@ Predicate<Item> rule = item => item.Price >= 100; // poprawnie
 Poniższy zapis może działać, ale jest trudny do czytania:
 
 ```csharp
-items.Where(item => item.Price > 100 && item.Name.Length > 5 && item.Name[0] != 'X');
+Predicate<Item> isValuableLoot = item =>
+    item.Price > 100 && item.Name.Length > 5 && item.Name[0] != 'X';
 ```
 
 Jeśli warunek ma własne pojęcie w domenie gry, warto nadać mu nazwę:
@@ -729,7 +1010,7 @@ public static bool IsValuableLoot(Item item)
         && item.Name[0] != 'X';
 }
 
-List<Item> valuableLoot = items.Where(IsValuableLoot).ToList();
+List<Item> valuableLoot = items.FindAll(IsValuableLoot);
 ```
 
 Nazwa `IsValuableLoot` wyjaśnia zamiar lepiej niż długa instrukcja umieszczona w środku
@@ -797,9 +1078,12 @@ Praktyczna zasada:
 5. Zastąp nazwane metody lambdami zapisanymi bezpośrednio przy wywołaniu.
 6. Dodaj `CountItems` i policz przedmioty tańsze od wartości podanej przez użytkownika.
 7. Posortuj listę po cenie przez `Sort` i lambdę porównującą dwa elementy.
-8. Wersję filtrowania z pętlą przepisz na `Where(...).ToList()`.
-9. Dodaj akcję `RunAction(string, Action)` i użyj jej dla ataku oraz leczenia.
-10. Przenieś długą regułę filtrowania z lambdy do nazwanej metody i porównaj czytelność.
+8. Dodaj właściwość obliczaną `Description` i porównaj ją z pełnym zapisem `get`.
+9. Dodaj właściwość `CanBuy` typu `Func<int, bool>` i przypisz jej lambdę.
+10. Utwórz klasę `Setting<T>` z właściwościami `Value` i `IsValid`, a następnie skonfiguruj
+    walidację lambdą.
+11. Dodaj akcję `RunAction(string, Action)` i użyj jej dla ataku oraz leczenia.
+12. Przenieś długą regułę zapisaną w lambdzie do nazwanej metody i porównaj czytelność.
 
 ## Podsumowanie
 
@@ -809,8 +1093,13 @@ Praktyczna zasada:
 - `Action` służy do działań bez wyniku, `Func` do funkcji zwracających wynik, a `Predicate`
   do warunków zwracających `bool`.
 - Metoda może przechowywać stały algorytm i otrzymywać zmienną regułę z zewnątrz.
-- `Find`, `FindAll`, `Sort`, `Where`, `Select` i `ForEach` przyjmują zachowanie, często
-  zapisane jako lambda.
+- Właściwość może przechowywać delegat, na przykład `Func<int, bool>` albo `Action`.
+- `get` i `set` nie są lambdami, ale mogą korzystać z delegatów przechowywanych we
+  właściwościach.
+- Właściwość wyrażeniowa z `=>` jest skróconym zapisem `get`, a nie lambdą przekazaną jako
+  argument.
+- Konstruktor może mieć skrócony zapis wyrażeniowy, a jego ciało może przypisać lambdę do
+  właściwości typu `Func` lub `Action`.
 - Lambda może korzystać ze zmiennych z otoczenia; nazywa się to przechwyceniem zmiennej.
 - Krótka lambda poprawia lokalną czytelność, ale złożoną regułę lepiej nazwać metodą.
 
@@ -848,11 +1137,17 @@ Action<Item> print = item => Console.WriteLine(item.Name);
 Func<Item, int> getPrice = item => item.Price;
 Predicate<Item> isCheap = item => item.Price < 50;
 
-// Kolekcje
-List<Item> result = items
-    .Where(item => item.Price >= 100)
-    .OrderBy(item => item.Name)
-    .ToList();
+// Lambda przechowywana we właściwości
+public Func<int, bool> CanBuy { get; set; }
+CanBuy = gold => gold >= 100;
+bool canBuy = CanBuy(120);
+
+// Właściwość obliczana — to nie jest lambda
+public string Description => $"{Name} ({Price} zł)";
+
+// Właściwość z konfigurowalną walidacją
+public Func<int, bool> IsValid { get; set; }
+IsValid = level => level >= 1 && level <= 10;
 ```
 
 ## Pytania kontrolne
@@ -868,4 +1163,7 @@ List<Item> result = items
 9. Co oznacza przechwycenie zmiennej przez lambdę?
 10. Kiedy nazwany predykat jest czytelniejszy od lambdy?
 11. Czym różnią się `Attack` i `Attack()` przy przekazywaniu akcji?
-12. Dlaczego nie każdą pętlę należy automatycznie zamieniać na LINQ?
+12. Czym różni się właściwość wyrażeniowa `Description => ...` od właściwości typu
+    `Func<int, bool>` przechowującej lambdę?
+13. Czym różni się konstruktor `Player(string name) => Name = name;` od lambdy przypisanej
+    w konstruktorze do właściwości `CalculateDamage`?
