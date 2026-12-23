@@ -1,0 +1,1122 @@
+[
+  {
+    "Content": "Czym różni się przestrzeń nazw od folderu w projekcie C#?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Kompilator nie wymaga zgodności nazwy folderu i przestrzeni nazw",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "B. Przestrzeń nazw jest plikiem wykonywalnym",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "C. Folder zawsze automatycznie ustala przestrzeń nazw",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "D. Przestrzeń nazw jest logiczną częścią pełnej nazwy typu",
+        "Weight": null,
+        "Correct": true
+      }
+    ]
+  },
+  {
+    "Content": "Jaka jest pełna nazwa klasy <code>Player</code> zadeklarowanej w przestrzeni <code>RogueGame.Core.Characters</code>?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Player.Core.RogueGame",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. RogueGame.Player",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "C. Characters.RogueGame.Player.Core",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "D. RogueGame.Core.Characters.Player",
+        "Weight": null,
+        "Correct": true
+      }
+    ]
+  },
+  {
+    "Content": "Co robi dyrektywa <code>using RogueGame.Core.Characters;</code>?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Dodaje odwołanie do innego projektu",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. Kopiuje kod klasy do bieżącego pliku",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "C. Skraca odwołania do typów z tej przestrzeni nazw",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. Nie tworzy ani nie ładuje obiektu",
+        "Weight": null,
+        "Correct": true
+      }
+    ]
+  },
+  {
+    "Content": "Dlaczego samo <code>using</code> nie wystarczy do użycia typu z innego projektu?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Każdy typ musi znajdować się w tym samym pliku",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. Należy usunąć plik solucji",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "C. Projekt musi mieć odpowiednie odwołanie do projektu lub pakietu",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. <code>using</code> tylko skraca nazwy już dostępnych typów",
+        "Weight": null,
+        "Correct": true
+      }
+    ]
+  },
+  {
+    "Content": "Kiedy alias przestrzeni nazw lub typu jest szczególnie przydatny?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Gdy chcemy utworzyć zależność między projektami",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. Gdy chcemy zmienić nazwę klasy w jej deklaracji",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "C. Gdy dwie przestrzenie zawierają typy o tej samej krótkiej nazwie",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. Gdy chcemy rozstrzygnąć konflikt nazw",
+        "Weight": null,
+        "Correct": true
+      }
+    ]
+  },
+  {
+    "Content": "Które stwierdzenia o pliku <code>.csproj</code> są prawdziwe?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Może zawierać <code>ProjectReference</code> lub <code>PackageReference</code>",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "B. Może określać docelową wersję platformy .NET",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "C. Może zawierać zależności projektu",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. Opisuje sposób budowania projektu",
+        "Weight": null,
+        "Correct": true
+      }
+    ]
+  },
+  {
+    "Content": "Czym różni się <code>ProjectReference</code> od <code>PackageReference</code>?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. <code>PackageReference</code> zawsze wskazuje plik <code>.sln</code>",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. <code>ProjectReference</code> wskazuje inny projekt w rozwiązaniu lub repozytorium",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "C. Oba wpisy jedynie skracają nazwę typu",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "D. <code>PackageReference</code> dodaje pakiet, zwykle z NuGet",
+        "Weight": null,
+        "Correct": true
+      }
+    ]
+  },
+  {
+    "Content": "Co daje dodanie kilku projektów do jednego pliku <code>.sln</code>?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Grupuje projekty do wspólnej pracy",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "B. Łączy wszystkie przestrzenie nazw w jedną",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "C. Automatycznie tworzy zależność między wszystkimi projektami",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "D. Ułatwia budowanie i zarządzanie rozwiązaniem",
+        "Weight": null,
+        "Correct": true
+      }
+    ]
+  },
+  {
+    "Content": "Dlaczego klasa z biblioteki używana przez aplikację zwykle musi być <code>public</code>?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Aby automatycznie dodać dyrektywę <code>using</code>",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. Ponieważ samo odwołanie do projektu nie zmienia dostępności typu",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "C. Aby była dostępna poza własnym projektem lub zestawem",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. Ponieważ każda klasa w C# musi być publiczna",
+        "Weight": null,
+        "Correct": false
+      }
+    ]
+  },
+  {
+    "Content": "W którą stronę powinna prowadzić typowa zależność między aplikacją a biblioteką reguł gry?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Obie zależności powinny tworzyć cykl",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. Biblioteka może pozostać niezależna od interfejsu użytkownika aplikacji",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "C. Aplikacja powinna odwoływać się do biblioteki",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. Biblioteka reguł musi odwoływać się do aplikacji konsolowej",
+        "Weight": null,
+        "Correct": false
+      }
+    ]
+  },
+  {
+    "Content": "Co opisuje interfejs w podstawowym zastosowaniu pokazanym na wykładzie?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Wymagane sygnatury elementów",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "B. Jeden obowiązkowy algorytm dla wszystkich klas",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "C. Kontrakt wymaganych możliwości",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. Stan konkretnego obiektu",
+        "Weight": null,
+        "Correct": false
+      }
+    ]
+  },
+  {
+    "Content": "<p>Co musi udostępnić typ implementujący ten interfejs?</p><pre><code>public interface IInteractable&#10;{&#10;    string Name { get; }&#10;    string Interact();&#10;}</code></pre>",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Konstruktor bez parametrów",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. Metodę <code>Interact()</code> zwracającą <code>string</code>",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "C. Czytelną właściwość <code>Name</code> typu <code>string</code>",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. Publiczny zapis właściwości <code>Name</code>",
+        "Weight": null,
+        "Correct": false
+      }
+    ]
+  },
+  {
+    "Content": "Co oznacza zapis <code>public class Chest : IInteractable</code>?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Wszystkie implementacje muszą działać identycznie",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. <code>Chest</code> musi zapewnić wymagane elementy interfejsu",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "C. Powstaje obiekt interfejsu",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "D. <code>Chest</code> deklaruje implementację kontraktu <code>IInteractable</code>",
+        "Weight": null,
+        "Correct": true
+      }
+    ]
+  },
+  {
+    "Content": "<p>Przeanalizuj kod. Co można wywołać przez zmienną <code>target</code>?</p><pre><code>public interface IInteractable&#10;{&#10;    string Name { get; }&#10;    string Interact();&#10;}&#10;&#10;public class Chest : IInteractable&#10;{&#10;    public string Name =&gt; &quot;Skrzynia&quot;;&#10;    public string Interact() =&gt; &quot;Otwierasz skrzynię.&quot;;&#10;    public void Open() { }&#10;}&#10;&#10;IInteractable target = new Chest();</code></pre>",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Dowolną metodę klasy <code>Chest</code>, nawet nieobecną w interfejsie",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. Elementy zadeklarowane w <code>IInteractable</code>",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "C. <code>target.Interact()</code>",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. Konstruktor interfejsu",
+        "Weight": null,
+        "Correct": false
+      }
+    ]
+  },
+  {
+    "Content": "Dlaczego lista obiektów typu interfejsowego wspiera polimorfizm?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Wszystkie obiekty muszą należeć do tej samej konkretnej klasy",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. Każdy element traci własne zachowanie",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "C. Może przechowywać obiekty różnych klas realizujących ten sam kontrakt",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. To samo wywołanie uruchamia implementację rzeczywistego obiektu",
+        "Weight": null,
+        "Correct": true
+      }
+    ]
+  },
+  {
+    "Content": "<p>Przeanalizuj kod. Która implementacja metody <code>Interact()</code> wykona się w kolejnych iteracjach?</p><pre><code>public interface IInteractable&#10;{&#10;    string Interact();&#10;}&#10;&#10;public class Chest : IInteractable&#10;{&#10;    public string Interact() =&gt; &quot;Skrzynia&quot;;&#10;}&#10;&#10;public class Door : IInteractable&#10;{&#10;    public string Interact() =&gt; &quot;Drzwi&quot;;&#10;}&#10;&#10;List&lt;IInteractable&gt; objects = new List&lt;IInteractable&gt;&#10;{&#10;    new Chest(),&#10;    new Door()&#10;};&#10;&#10;foreach (IInteractable obj in objects)&#10;    Console.WriteLine(obj.Interact());</code></pre>",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Dla skrzyni może wykonać się <code>Chest.Interact()</code>",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "B. Zawsze nazwę interfejsu",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "C. Wynik implementacji <code>Interact</code> rzeczywistego obiektu",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. Kod wymaga osobnego <code>if</code> dla każdej klasy",
+        "Weight": null,
+        "Correct": false
+      }
+    ]
+  },
+  {
+    "Content": "Dlaczego parametr metody warto zadeklarować jako <code>IInteractable</code>, jeśli metoda potrzebuje tylko <code>Interact()</code>?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Interfejs automatycznie tworzy obiekt",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. Kod mniej zależy od konkretnej klasy",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "C. Metoda może obsłużyć różne implementacje kontraktu",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. Metoda będzie działała wyłącznie dla <code>Chest</code>",
+        "Weight": null,
+        "Correct": false
+      }
+    ]
+  },
+  {
+    "Content": "Co się stanie przy próbie utworzenia <code>new IInteractable()</code>?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Kod nie skompiluje się, ponieważ interfejs nie jest konkretną klasą",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "B. Należy utworzyć obiekt klasy implementującej interfejs",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "C. Powstanie domyślna skrzynia",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "D. Interfejs sam wybierze implementację",
+        "Weight": null,
+        "Correct": false
+      }
+    ]
+  },
+  {
+    "Content": "Które stwierdzenia o implementowaniu kilku interfejsów są prawdziwe?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Interfejsy pozwalają opisać kilka niezależnych możliwości jednej klasy",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "B. Jedna klasa może implementować kilka interfejsów",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "C. Klasa musi spełnić kontrakty wszystkich zadeklarowanych interfejsów",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. Interfejsy mogą opisywać niezależne role, np. interakcję i otrzymywanie obrażeń",
+        "Weight": null,
+        "Correct": true
+      }
+    ]
+  },
+  {
+    "Content": "Jak powinien być projektowany użyteczny interfejs?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Powinien opisywać spójną, konkretną rolę",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "B. Warto go stosować, gdy wspólny kontrakt oddziela kod używający od implementacji",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "C. Nie powinien być workiem na wszystkie zachowania",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. Powinien zawierać metody potrzebne tylko jednej przypadkowej klasie",
+        "Weight": null,
+        "Correct": false
+      }
+    ]
+  },
+  {
+    "Content": "Co oznacza zapis <code>class Goblin : Enemy</code>?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. <code>Enemy</code> implementuje klasę <code>Goblin</code>",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. Obie klasy muszą mieć identyczny kod",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "C. <code>Goblin</code> jest rodzajem <code>Enemy</code>",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. <code>Goblin</code> dziedziczy po <code>Enemy</code>",
+        "Weight": null,
+        "Correct": true
+      }
+    ]
+  },
+  {
+    "Content": "Jaka jest różnica między <code>this</code> i <code>base</code>?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. <code>base</code> oznacza interfejs",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. <code>this</code> wskazuje bieżący obiekt",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "C. <code>this</code> zawsze tworzy nowy obiekt",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "D. <code>base</code> odwołuje się do części klasy bazowej",
+        "Weight": null,
+        "Correct": true
+      }
+    ]
+  },
+  {
+    "Content": "<p>Przeanalizuj kod. Jaką rolę pełni wywołanie <code>base(name, hp)</code>?</p><pre><code>public class Enemy&#10;{&#10;    public string Name { get; }&#10;    public int Hp { get; }&#10;&#10;    public Enemy(string name, int hp)&#10;    {&#10;        Name = name;&#10;        Hp = hp;&#10;    }&#10;}&#10;&#10;public class Goblin : Enemy&#10;{&#10;    public Goblin(string name, int hp) : base(name, hp)&#10;    {&#10;    }&#10;}</code></pre>",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Wywołuje drugi konstruktor klasy <code>Goblin</code>",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. Wywołuje konstruktor klasy bazowej",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "C. Przekazuje <code>name</code> i <code>hp</code> do konstruktora bazowego",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. Pomija inicjalizację części bazowej",
+        "Weight": null,
+        "Correct": false
+      }
+    ]
+  },
+  {
+    "Content": "Kiedy wykonuje się konstruktor klasy bazowej podczas tworzenia obiektu klasy pochodnej?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Przed ciałem konstruktora klasy pochodnej",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "B. Jako część inicjalizacji obiektu pochodnego",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "C. Tylko po ręcznym wywołaniu zwykłej metody",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "D. Dopiero po zniszczeniu obiektu",
+        "Weight": null,
+        "Correct": false
+      }
+    ]
+  },
+  {
+    "Content": "Co oznacza modyfikator <code>protected</code>?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Może tworzyć kontrolowany punkt rozszerzenia dla potomków",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "B. Element jest dostępny w klasach pochodnych",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "C. Element jest dostępny w klasie deklarującej",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. Element jest publiczny dla całego programu",
+        "Weight": null,
+        "Correct": false
+      }
+    ]
+  },
+  {
+    "Content": "Który zestaw słów kluczowych umożliwia przesłanianie zachowania z implementacją domyślną?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. <code>using</code> i <code>namespace</code>",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. <code>private</code> i <code>new</code>",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "C. <code>interface</code> i <code>base</code>",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "D. <code>virtual</code> w klasie bazowej i <code>override</code> w pochodnej",
+        "Weight": null,
+        "Correct": true
+      }
+    ]
+  },
+  {
+    "Content": "Czym różni się metoda <code>abstract</code> od <code>virtual</code>?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Obie metody są zawsze prywatne",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. Metoda wirtualna może mieć implementację domyślną",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "C. Metoda abstrakcyjna nie ma implementacji w klasie abstrakcyjnej",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. Metody abstrakcyjnej nie trzeba implementować w konkretnej klasie pochodnej",
+        "Weight": null,
+        "Correct": false
+      }
+    ]
+  },
+  {
+    "Content": "Dlaczego nie można utworzyć obiektu klasy oznaczonej jako <code>abstract</code>?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Każda klasa abstrakcyjna jest interfejsem",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. Może zawierać abstrakcyjne elementy bez implementacji",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "C. Reprezentuje niepełną bazę przeznaczoną do dziedziczenia",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. Słowo <code>abstract</code> automatycznie usuwa konstruktory",
+        "Weight": null,
+        "Correct": false
+      }
+    ]
+  },
+  {
+    "Content": "Kiedy dziedziczenie jest dobrym wyborem?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Zawsze, gdy dwie klasy mają jedną właściwość o tej samej nazwie",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. Gdy istnieje rzeczywista relacja „jest rodzajem”",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "C. Gdy chcemy jedynie użyć obiektu innej klasy jako części własnego obiektu",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "D. Gdy potomkowie współdzielą sensowny stan lub implementację",
+        "Weight": null,
+        "Correct": true
+      }
+    ]
+  },
+  {
+    "Content": "Kiedy warto wybrać kompozycję zamiast dziedziczenia?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Gdy nie istnieje prawdziwa relacja „jest rodzajem”",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "B. Gdy chcemy składać zachowanie z osobnych obiektów",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "C. Gdy relacja ma charakter „ma” lub „używa”",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. Gdy zależność chcemy łatwo wymieniać lub konfigurować",
+        "Weight": null,
+        "Correct": true
+      }
+    ]
+  },
+  {
+    "Content": "Co oznacza <code>T</code> w deklaracji <code>Inventory&lt;T&gt;</code>?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Parametr typu",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "B. Konkretny obiekt ekwipunku",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "C. Miejsce na typ wskazany przy użyciu klasy",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. Zawsze typ <code>string</code>",
+        "Weight": null,
+        "Correct": false
+      }
+    ]
+  },
+  {
+    "Content": "Czym różni się parametr typu od argumentu typu?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Nie ma między nimi różnicy",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. <code>Weapon</code> w <code>Inventory&lt;Weapon&gt;</code> jest argumentem typu",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "C. <code>T</code> w <code>Inventory&lt;T&gt;</code> jest parametrem typu",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. Argument typu jest wartością przekazywaną konstruktorowi",
+        "Weight": null,
+        "Correct": false
+      }
+    ]
+  },
+  {
+    "Content": "<p>Przeanalizuj kod. Co się stanie przy ostatniej instrukcji?</p><pre><code>public class Weapon { }&#10;public class Potion { }&#10;&#10;public class Inventory&lt;T&gt;&#10;{&#10;    private List&lt;T&gt; items = new List&lt;T&gt;();&#10;&#10;    public void Add(T item)&#10;    {&#10;        items.Add(item);&#10;    }&#10;}&#10;&#10;Inventory&lt;Weapon&gt; weapons = new Inventory&lt;Weapon&gt;();&#10;weapons.Add(new Weapon());&#10;weapons.Add(new Potion());</code></pre>",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Wystąpi błąd kompilacji",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "B. Mikstura zostanie automatycznie zamieniona na broń",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "C. Kod skompiluje się i doda miksturę",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "D. <code>Inventory&lt;Weapon&gt;</code> przyjmuje wyłącznie obiekty zgodne z <code>Weapon</code>",
+        "Weight": null,
+        "Correct": true
+      }
+    ]
+  },
+  {
+    "Content": "<p>Przeanalizuj kod. Jaki typ zwraca metoda <code>Get</code> wywołana na obiekcie <code>potions</code>?</p><pre><code>public class Potion { }&#10;&#10;public class Inventory&lt;T&gt;&#10;{&#10;    private List&lt;T&gt; items = new List&lt;T&gt;();&#10;&#10;    public T Get(int index)&#10;    {&#10;        return items[index];&#10;    }&#10;}&#10;&#10;Inventory&lt;Potion&gt; potions = new Inventory&lt;Potion&gt;();</code></pre>",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. <code>Inventory</code>",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. <code>object</code>",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "C. <code>Potion</code>",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. <code>int</code>",
+        "Weight": null,
+        "Correct": false
+      }
+    ]
+  },
+  {
+    "Content": "Dlaczego klasa <code>Inventory&lt;T&gt;</code> jest bezpieczniejsza typowo niż kolekcja oparta na <code>object</code>?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Pozwala bez kontroli mieszać dowolne typy",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. Pilnuje typu dodawanych elementów podczas kompilacji",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "C. Wszystkie błędy typów przenosi na czas działania",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "D. Zwraca właściwy typ bez każdorazowego rzutowania",
+        "Weight": null,
+        "Correct": true
+      }
+    ]
+  },
+  {
+    "Content": "<p>Przeanalizuj kod. Dlaczego zaznaczone odwołanie do <code>item.Name</code> nie skompiluje się?</p><pre><code>public class Inventory&lt;T&gt;&#10;{&#10;    private List&lt;T&gt; items = new List&lt;T&gt;();&#10;&#10;    public void ShowFirstItem()&#10;    {&#10;        T item = items[0];&#10;        Console.WriteLine(item.Name); // błąd kompilacji&#10;    }&#10;}</code></pre>",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Nie każdy możliwy typ ma właściwość <code>Name</code>",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "B. Typy generyczne nie mogą mieć właściwości",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "C. Wystarczy zmienić <code>T</code> na <code>object</code>, aby zagwarantować <code>Name</code>",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "D. Kompilator nie wie, jaki konkretny typ zastąpi <code>T</code>",
+        "Weight": null,
+        "Correct": true
+      }
+    ]
+  },
+  {
+    "Content": "<p>Przeanalizuj kod. Co daje ograniczenie <code>where T : GameItem</code>?</p><pre><code>public class GameItem&#10;{&#10;    public string Name { get; }&#10;&#10;    public GameItem(string name)&#10;    {&#10;        Name = name;&#10;    }&#10;}&#10;&#10;public class Inventory&lt;T&gt; where T : GameItem&#10;{&#10;    public void ShowName(T item)&#10;    {&#10;        Console.WriteLine(item.Name);&#10;    }&#10;}</code></pre>",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Zezwala używać dla <code>T</code> elementów gwarantowanych przez <code>GameItem</code>",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "B. Pozwala dodawać zupełnie dowolne obiekty",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "C. Ogranicza argumenty typu do <code>GameItem</code> i zgodnych typów pochodnych",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. Powoduje, że <code>T</code> zawsze oznacza <code>int</code>",
+        "Weight": null,
+        "Correct": false
+      }
+    ]
+  },
+  {
+    "Content": "Dlaczego <code>List&lt;Enemy&gt;</code> jest przykładem użycia klasy generycznej?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. <code>List&lt;T&gt;</code> jest definicją generyczną",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "B. Lista traci informację o typie elementów",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "C. Nawiasy ostre oznaczają dziedziczenie",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "D. <code>Enemy</code> jest argumentem typu",
+        "Weight": null,
+        "Correct": true
+      }
+    ]
+  },
+  {
+    "Content": "Gdzie zapisuje się parametr typu w deklaracji metody generycznej?",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Po nazwie metody, np. <code>Show&lt;T&gt;(T value)</code>",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "B. Zawsze po słowie <code>return</code>",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "C. Wyłącznie przed typem zwracanym",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "D. W miejscu umożliwiającym użycie <code>T</code> w parametrach i wyniku",
+        "Weight": null,
+        "Correct": true
+      }
+    ]
+  },
+  {
+    "Content": "<p>Przeanalizuj wywołania. Na czym polega wnioskowanie argumentu typu metody generycznej?</p><pre><code>public class Weapon { }&#10;&#10;public static void Show&lt;T&gt;(T value)&#10;{&#10;    Console.WriteLine(value);&#10;}&#10;&#10;Weapon weapon = new Weapon();&#10;Show(weapon);&#10;Show&lt;Weapon&gt;(weapon);</code></pre>",
+    "QuestionType": 1,
+    "NumberOfOptions": 4,
+    "Points": 1,
+    "Answers": [
+      {
+        "Content": "A. Działa nawet wtedy, gdy kompilator nie ma żadnej informacji pozwalającej ustalić typ",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "B. Metoda zawsze wybiera typ <code>object</code>",
+        "Weight": null,
+        "Correct": false
+      },
+      {
+        "Content": "C. Często pozwala wywołać <code>Show(weapon)</code> bez jawnego <code>Show&lt;Weapon&gt;(weapon)</code>",
+        "Weight": null,
+        "Correct": true
+      },
+      {
+        "Content": "D. Kompilator ustala argument typu na podstawie przekazanych argumentów",
+        "Weight": null,
+        "Correct": true
+      }
+    ]
+  }
+]
