@@ -4,7 +4,7 @@ title: "Wyrażenia lambda w C# — przekazywanie zachowania jako danych"
 kind: lecture
 week: 12
 summary: "Zrozumienie wyrażeń lambda, delegatów i metod przekazujących zachowanie na przykładach bez lambd oraz z lambdami."
-published: false
+published: true
 content_ready: true
 slide_mode: true
 ---
